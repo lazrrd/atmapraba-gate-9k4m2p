@@ -729,16 +729,10 @@
   <nav class="nav-tabs">
     <button class="tab-btn active" data-tab="scan" onclick="switchTab('scan')">📷 Scan Check-in Venue</button>
     <button class="tab-btn" data-tab="verify" onclick="switchTab('verify')">🎟️ Verifikasi &amp; Kirim WA</button>
-    <button class="tab-btn" data-tab="recap" onclick="switchTab('recap')">📊 Rekap &amp; Pengaturan</button>
+    <button class="tab-btn" data-tab="recap" onclick="switchTab('recap')">📊 Rekap Kehadiran</button>
   </nav>
 
   <main class="container">
-    <div id="setupUrlBanner" class="alert-bar alert-info hidden">
-      <strong>Mode File Lokal:</strong> Aplikasi dibuka di luar Google Apps Script. Masukkan <b>Web App URL</b> Google
-      Apps Script di tab
-      <a href="#" onclick="switchTab('recap'); return false;">Rekap &amp; Pengaturan</a> agar tersambung ke Google
-      Sheets.
-    </div>
 
     <!-- TAB 1: SCANNER VENUE -->
     <section id="tab-scan">
@@ -842,7 +836,7 @@
       </div>
     </section>
 
-    <!-- TAB 3: REKAP & PENGATURAN -->
+    <!-- TAB 3: REKAP KEHADIRAN -->
     <section id="tab-recap" class="hidden">
       <div class="stats-grid">
         <div class="stat-card">
@@ -860,39 +854,6 @@
         <div class="stat-card">
           <small>Belum Hadir</small>
           <div class="stat-val" id="statNotCheckedIn" style="color: var(--warning);">0</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin-top: 0; font-size: 16px;">Pengaturan Event &amp; Koneksi</h3>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;">
-          <div>
-            <label style="font-size: 13px; font-weight: 600; display: block; margin-bottom: 6px;">Nama Event (tercetak
-              di E-Ticket)</label>
-            <div style="display: flex; gap: 8px;">
-              <input type="text" id="settingEventName" class="input" placeholder="Contoh: ATMAPRABA" />
-              <button class="btn btn-primary" onclick="saveEventSettings()">Simpan</button>
-            </div>
-          </div>
-          <div>
-            <label style="font-size: 13px; font-weight: 600; display: block; margin-bottom: 6px;">PIN Keamanan
-              Panitia</label>
-            <div style="display: flex; gap: 8px;">
-              <input type="password" id="settingAdminPin" class="input" placeholder="PIN baru (misal ATMA2027)" />
-              <button class="btn btn-primary" onclick="saveAdminPin()">Ubah PIN</button>
-            </div>
-          </div>
-          <div id="apiUrlSettingBox">
-            <label style="font-size: 13px; font-weight: 600; display: block; margin-bottom: 6px;">URL Google Apps Script
-              Web App</label>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <input type="text" id="settingApiUrl" class="input" style="flex: 1; min-width: 180px;"
-                placeholder="https://script.google.com/macros/s/.../exec" />
-              <button class="btn btn-primary" onclick="saveApiUrl()">Sambungkan</button>
-              <button class="btn" onclick="copyShareablePanelLink()" title="Salin link siap pakai untuk panitia lain">🔗
-                Copy Link Panitia</button>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -1096,7 +1057,6 @@
           return;
         }
         localStorage.setItem(API_URL_KEY, url);
-        document.getElementById('settingApiUrl').value = url;
       }
 
       btn.disabled = true;
@@ -1137,13 +1097,9 @@
           if (apiFromQuery) {
             localStorage.setItem(API_URL_KEY, apiFromQuery);
           }
-          var savedUrl = getActiveApiUrl();
-          document.getElementById('settingApiUrl').value = savedUrl;
-          if (!savedUrl) {
+          if (!getActiveApiUrl()) {
             document.getElementById('connectionStatus').textContent = 'Menunggu login panitia';
           }
-        } else {
-          document.getElementById('apiUrlSettingBox').classList.add('hidden');
         }
 
         setupScannerAutoFocus();
@@ -1269,8 +1225,6 @@
         state.tickets = res.tickets || [];
 
         document.getElementById('headerEventName').textContent = state.settings.eventName || 'ATMAPRABA';
-        document.getElementById('settingEventName').value = state.settings.eventName || '';
-        document.getElementById('setupUrlBanner').classList.add('hidden');
         statusEl.textContent = 'Terhubung • ' + state.tickets.length + ' tiket aktif • ' + (state.settings.eventSchedule || '');
 
         renderAll();
@@ -2138,57 +2092,6 @@
           ])
         );
       });
-    }
-
-    async function saveEventSettings() {
-      var eventName = document.getElementById('settingEventName').value.trim();
-      if (!eventName) return;
-      try {
-        await apiCall('saveSettings', { settings: { eventName: eventName } });
-        state.settings.eventName = eventName;
-        document.getElementById('headerEventName').textContent = eventName;
-        showToast('Nama event disimpan');
-      } catch (err) {
-        showToast(err.message);
-      }
-    }
-
-    async function saveAdminPin() {
-      var newPin = document.getElementById('settingAdminPin').value.trim();
-      if (!newPin || newPin.length < 4) {
-        showToast('PIN minimal 4 karakter.');
-        return;
-      }
-      try {
-        await apiCall('saveSettings', { settings: { adminPin: newPin } });
-        localStorage.setItem(ADMIN_PIN_KEY, newPin);
-        document.getElementById('settingAdminPin').value = '';
-        showToast('PIN Panitia berhasil diperbarui');
-      } catch (err) {
-        showToast(err.message);
-      }
-    }
-
-    function copyShareablePanelLink() {
-      var apiUrl = getActiveApiUrl();
-      if (!apiUrl) {
-        showToast('Isi dan sambungkan Web App URL dulu.');
-        return;
-      }
-      var base = window.location.origin + window.location.pathname;
-      var shareUrl = apiUrl === DEFAULT_API_URL ? base : (base + '?api=' + encodeURIComponent(apiUrl));
-      navigator.clipboard.writeText(shareUrl).then(function () {
-        showToast('Link Panitia disalin! Tinggal kirim ke panitia + beri tahu PIN-nya.');
-      }).catch(function () {
-        prompt('Salin link panitia ini:', shareUrl);
-      });
-    }
-
-    function saveApiUrl() {
-      var url = document.getElementById('settingApiUrl').value.trim();
-      localStorage.setItem(API_URL_KEY, url);
-      showToast('URL disimpan, menyinkronkan...');
-      loadAllData(true);
     }
 
     function exportRecapCsv() {
