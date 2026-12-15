@@ -1227,7 +1227,7 @@
 
     async function loadAllData(showNotice) {
       var statusEl = document.getElementById('connectionStatus');
-      statusEl.textContent = 'Menyinkronkan data Google Sheets...';
+      statusEl.textContent = 'Menyinkronkan datas...';
       try {
         var res = await apiCall('getAllData');
         state.settings = res.settings || state.settings;
@@ -1336,7 +1336,7 @@
       modal.classList.remove('hidden');
       banner.className = 'result-banner show';
       titleEl.textContent = '⏳ Mencari data tiket ' + code + '...';
-      subEl.textContent = 'Mohon tunggu sebentar, sedang memeriksa data di Google Sheets.';
+      subEl.textContent = 'Mohon tunggu sebentar, sedang memeriksa data.';
       metaEl.innerHTML = '';
       qtyAdjustEl.innerHTML = '';
       qtyAdjustEl.classList.add('hidden');
@@ -1382,16 +1382,16 @@
       container.innerHTML = '';
       var items = simpleMode
         ? [
-            ['Nama', ticket.name],
-            ['Kuota', ticket.totalTickets + ' Tiket'],
-          ]
+          ['Nama', ticket.name],
+          ['Kuota', ticket.totalTickets + ' Tiket'],
+        ]
         : [
-            ['Nama Terdaftar', ticket.name],
-            ['Kuota', ticket.totalTickets + ' Tiket'],
-            ['Status Masuk', ticket.checkedInQty + ' / ' + ticket.totalTickets + ' Hadir'],
-            ['Kode Tiket', ticket.code],
-            ['Waktu Check-in', ticket.checkInTime || '-'],
-          ];
+          ['Nama Terdaftar', ticket.name],
+          ['Kuota', ticket.totalTickets + ' Tiket'],
+          ['Status Masuk', ticket.checkedInQty + ' / ' + ticket.totalTickets + ' Hadir'],
+          ['Kode Tiket', ticket.code],
+          ['Waktu Check-in', ticket.checkInTime || '-'],
+        ];
       items.forEach(function (pair) {
         container.appendChild(
           el('div', { className: 'meta-item' }, [
