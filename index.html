@@ -882,7 +882,8 @@
   <div id="scanResultModal" class="modal-backdrop hidden" style="z-index: 120;"
     onclick="if(event.target===this && !state.isScanning) closeScanResultModal()">
     <div class="modal" style="max-width: 520px;">
-      <div id="scanResultBanner" class="result-banner show" style="margin-top: 0; border-radius: var(--radius); border-width: 3px;">
+      <div id="scanResultBanner" class="result-banner show"
+        style="margin-top: 0; border-radius: var(--radius); border-width: 3px;">
         <div
           style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;">
           <div>
@@ -896,8 +897,9 @@
         <div id="scanQtyAdjust" class="hidden"
           style="margin-top: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;"></div>
         <div style="margin-top: 16px;">
-          <button type="button" id="closeScanModalBtn" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 15px;"
-            onclick="closeScanResultModal()">Tutup / Scan Berikutnya</button>
+          <button type="button" id="closeScanModalBtn" class="btn btn-primary"
+            style="width: 100%; padding: 12px; font-size: 15px;" onclick="closeScanResultModal()">Scan
+            Berikutnya</button>
         </div>
       </div>
     </div>
@@ -1346,26 +1348,24 @@
         if (res.status === 'VALID') {
           playBeep(true);
           banner.className = 'result-banner show valid';
-          titleEl.textContent = '✅ VALID — ' + res.ticket.totalTickets + ' TIKET (' + res.ticket.name + ')';
-          subEl.textContent = res.message;
+          titleEl.textContent = '✅ VALID';
+          subEl.textContent = '';
           state.lastCheckedInCode = res.ticket.code;
-          undoBtn.classList.remove('hidden');
-          renderResultMeta(metaEl, res.ticket);
-          renderQtyAdjust(qtyAdjustEl, res.ticket);
+          renderResultMeta(metaEl, res.ticket, true);
           await loadAllData(false);
         } else if (res.status === 'ALREADY_CHECKED_IN') {
           playBeep(false);
           banner.className = 'result-banner show warning';
           titleEl.textContent = '⚠️ KUOTA TIKET SUDAH TERPAKAI SEMUA';
           subEl.textContent = res.message;
-          renderResultMeta(metaEl, res.ticket);
+          renderResultMeta(metaEl, res.ticket, false);
           renderQtyAdjust(qtyAdjustEl, res.ticket);
         } else {
           playBeep(false);
           banner.className = 'result-banner show error';
-          titleEl.textContent = '❌ TIKET TIDAK DITEMUKAN / TIDAK VALID';
+          titleEl.textContent = '❌ TIDAK VALID';
           subEl.textContent = res.message || ('Kode ' + code + ' tidak ditemukan.');
-          if (res.ticket) renderResultMeta(metaEl, res.ticket);
+          if (res.ticket) renderResultMeta(metaEl, res.ticket, false);
         }
       } catch (err) {
         playBeep(false);
@@ -1378,20 +1378,25 @@
       }
     }
 
-    function renderResultMeta(container, ticket) {
+    function renderResultMeta(container, ticket, simpleMode) {
       container.innerHTML = '';
-      var items = [
-        ['Nama Terdaftar', ticket.name],
-        ['Jumlah Dibeli', ticket.totalTickets + ' Tiket'],
-        ['Status Masuk', ticket.checkedInQty + ' / ' + ticket.totalTickets + ' Hadir'],
-        ['Kode Tiket', ticket.code],
-        ['Waktu Check-in', ticket.checkInTime || '-'],
-      ];
+      var items = simpleMode
+        ? [
+            ['Nama', ticket.name],
+            ['Kuota', ticket.totalTickets + ' Tiket'],
+          ]
+        : [
+            ['Nama Terdaftar', ticket.name],
+            ['Kuota', ticket.totalTickets + ' Tiket'],
+            ['Status Masuk', ticket.checkedInQty + ' / ' + ticket.totalTickets + ' Hadir'],
+            ['Kode Tiket', ticket.code],
+            ['Waktu Check-in', ticket.checkInTime || '-'],
+          ];
       items.forEach(function (pair) {
         container.appendChild(
           el('div', { className: 'meta-item' }, [
             el('small', { text: pair[0] }),
-            el('strong', { text: pair[1] }),
+            el('strong', { style: simpleMode ? 'font-size: 18px;' : '', text: pair[1] }),
           ])
         );
       });
