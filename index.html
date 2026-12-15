@@ -734,8 +734,13 @@
     };
 
     var isInsideAppsScript = typeof google !== 'undefined' && google.script && google.script.run;
+    var DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbx1fc8ArA-zt21HfKLplMUryH3AnwL8BaJlFYAo7QigPVJk08tNfF_SPoFUO097UjoP8g/exec';
     var API_URL_KEY = 'event_ticketing_gas_url';
     var ADMIN_PIN_KEY = 'event_ticketing_admin_pin';
+
+    function getActiveApiUrl() {
+      return (localStorage.getItem(API_URL_KEY) || DEFAULT_API_URL).trim();
+    }
 
     function loadExternalScript(url) {
       return new Promise(function (resolve, reject) {
@@ -784,11 +789,11 @@
       var apiInput = document.getElementById('authApiUrlInput');
       var errEl = document.getElementById('authErrorMsg');
 
-      if (isInsideAppsScript) {
+      if (isInsideAppsScript || getActiveApiUrl()) {
         apiGroup.classList.add('hidden');
       } else {
         apiGroup.classList.remove('hidden');
-        apiInput.value = (localStorage.getItem(API_URL_KEY) || '').trim();
+        apiInput.value = getActiveApiUrl();
       }
 
       if (message) {
@@ -809,7 +814,8 @@
       var pin = document.getElementById('authPinInput').value.trim();
 
       if (!isInsideAppsScript) {
-        var url = document.getElementById('authApiUrlInput').value.trim();
+        var visibleUrl = document.getElementById('authApiUrlInput').value.trim();
+        var url = visibleUrl || getActiveApiUrl();
         if (!url) {
           errEl.textContent = 'Web App URL Apps Script wajib diisi.';
           errEl.classList.remove('hidden');
@@ -857,7 +863,7 @@
           if (apiFromQuery) {
             localStorage.setItem(API_URL_KEY, apiFromQuery);
           }
-          var savedUrl = localStorage.getItem(API_URL_KEY) || '';
+          var savedUrl = getActiveApiUrl();
           document.getElementById('settingApiUrl').value = savedUrl;
           if (!savedUrl) {
             document.getElementById('connectionStatus').textContent = 'Menunggu login panitia';
@@ -869,7 +875,7 @@
         setupScannerAutoFocus();
 
         var savedPin = localStorage.getItem(ADMIN_PIN_KEY) || '';
-        if (!savedPin || (!isInsideAppsScript && !localStorage.getItem(API_URL_KEY))) {
+        if (!savedPin || (!isInsideAppsScript && !getActiveApiUrl())) {
           document.getElementById('connectionStatus').textContent = 'Terkunci — masukkan PIN panitia';
           openAuthModal('');
           return;
@@ -937,7 +943,7 @@
         });
       }
 
-      var apiUrl = (localStorage.getItem(API_URL_KEY) || '').trim();
+      var apiUrl = getActiveApiUrl();
       if (!apiUrl) {
         return Promise.reject(new Error('URL Apps Script belum diisi.'));
       }
@@ -1949,13 +1955,13 @@
     }
 
     function copyShareablePanelLink() {
-      var apiUrl = (localStorage.getItem(API_URL_KEY) || '').trim();
+      var apiUrl = getActiveApiUrl();
       if (!apiUrl) {
         showToast('Isi dan sambungkan Web App URL dulu.');
         return;
       }
       var base = window.location.origin + window.location.pathname;
-      var shareUrl = base + '?api=' + encodeURIComponent(apiUrl);
+      var shareUrl = apiUrl === DEFAULT_API_URL ? base : (base + '?api=' + encodeURIComponent(apiUrl));
       navigator.clipboard.writeText(shareUrl).then(function () {
         showToast('Link Panitia disalin! Tinggal kirim ke panitia + beri tahu PIN-nya.');
       }).catch(function () {
