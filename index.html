@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>ATMAPRABA — Ticketing &amp; Scanner Venue</title>
+  <style>
+    :root {
+      --bg: #fdf8ef;
+      --surface: #ffffff;
+      --text: #1f140b;
+      --muted: #6e5a49;
+      --border: #e7decb;
+      --primary: #3b200c;
+      --primary-hover: #522d12;
+      --accent: #d97706;
+      --accent-bright: #fbbf24;
+      --primary-soft: #fef3c7;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --radius: 12px;
+      --shadow: 0 3px 14px rgba(43, 24, 10, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, #241307 0%, #44240d 60%, #78350f 100%);
+      color: #fef3c7;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 3px solid var(--accent);
+      box-shadow: 0 3px 12px rgba(36, 19, 7, 0.22);
+    }
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--accent-bright);
+    }
+    .brand small {
+      color: #fde68a;
+      opacity: 0.92;
+      font-size: 12px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { background: #fdf3dc; color: var(--primary); }
+    .tab-btn.active {
+      background: var(--primary-soft);
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+    .btn:hover { background: #fdf8ef; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, #b45309, #d97706);
+      color: #fff;
+      border-color: #b45309;
+    }
+    .btn-primary:hover { filter: brightness(0.95); }
+    .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn-success:hover { filter: brightness(0.95); }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-warning { background: var(--warning); color: #fff; border-color: var(--warning); }
+    .btn-ghost {
+      background: rgba(251, 191, 36, 0.15);
+      color: #fef3c7;
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+    .btn-ghost:hover { background: rgba(251, 191, 36, 0.28); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-pending { background: var(--warning-bg); color: #92400e; border: 1px solid #fde68a; }
+    .badge-lunas, .badge-hadir { background: var(--success-bg); color: #065f46; border: 1px solid #a7f3d0; }
+    .badge-ditolak, .badge-dibatalkan { background: var(--danger-bg); color: #991b1b; border: 1px solid #fecaca; }
+    .badge-neutral { background: #f5efe3; color: #5c4938; }
+
+    .input, select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #d6c8b0;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      background: #fff;
+      color: var(--text);
+    }
+    .input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.16);
+    }
+
+    .scanner-box {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .scanner-input {
+      flex: 1;
+      min-width: 240px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 14px 16px;
+      text-transform: uppercase;
+      border: 2px solid var(--accent);
+    }
+
+    .result-banner {
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: var(--radius);
+      border: 2px solid var(--border);
+      display: none;
+    }
+    .result-banner.show { display: block; }
+    .result-banner.valid { background: var(--success-bg); border-color: var(--success); }
+    .result-banner.warning { background: var(--warning-bg); border-color: var(--warning); }
+    .result-banner.error { background: var(--danger-bg); border-color: var(--danger); }
+
+    .result-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0 0 8px;
+    }
+    .result-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .meta-item {
+      background: rgba(255, 255, 255, 0.85);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .meta-item small {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .stat-card small { color: var(--muted); font-size: 12px; font-weight: 600; }
+    .stat-card .stat-val { font-size: 26px; font-weight: 800; margin-top: 4px; color: var(--primary); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--primary);
+      color: var(--accent-bright);
+      border-color: var(--primary);
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      background: #fbf5e8;
+      color: #4a3016;
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    tr:hover td { background: #fefbf4; }
+
+    .hidden { display: none !important; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 20, 11, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 860px;
+      width: 100%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+    }
+    .modal-header {
+      padding: 14px 18px;
+      background: #fbf5e8;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-body {
+      padding: 18px;
+      overflow-y: auto;
+    }
+
+    .ticket-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .ticket-preview-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #fdf8ef;
+      text-align: center;
+    }
+    .ticket-preview-box canvas {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid #e5d8bf;
+      background: #fff;
+    }
+    .ticket-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    .alert-bar {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      border: 1px solid;
+    }
+    .alert-info { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+
+    #cameraContainer {
+      margin-top: 14px;
+      max-width: 420px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #241307;
+      color: #fef3c7;
+      border: 1px solid #d97706;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 200;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .scanner-submit-btn { padding: 15px 22px; font-size: 15px; }
+    .search-input-md { max-width: 320px; }
+    .search-input-sm { width: 220px; }
+    .recap-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .table-wrap { -webkit-overflow-scrolling: touch; }
+    td .btn, td .badge { white-space: nowrap; }
+
+    @media (max-width: 640px) {
+      .topbar { padding: 12px 14px; }
+      .brand h1 { font-size: 18px; }
+      .nav-tabs { padding: 8px 12px; gap: 6px; }
+      .tab-btn { padding: 9px 12px; font-size: 13px; min-height: 40px; }
+      .container { margin: 12px auto; padding: 0 10px 32px; }
+      .card { padding: 14px 12px; border-radius: 10px; }
+      .input, select { font-size: 16px; padding: 10px 12px; }
+      .scanner-box { flex-direction: column; align-items: stretch; }
+      .scanner-input { min-width: 0; width: 100%; font-size: 16px; padding: 12px 14px; }
+      .scanner-submit-btn { width: 100%; padding: 13px 16px; }
+      #cameraContainer { max-width: 100%; width: 100%; margin: 12px auto 0; }
+      .result-title { font-size: 17px; }
+      .result-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .stat-card { padding: 12px; }
+      .stat-card .stat-val { font-size: 22px; }
+      .toolbar { flex-direction: column; align-items: stretch; }
+      .search-input-md, .search-input-sm { max-width: 100% !important; width: 100%; }
+      .recap-actions { width: 100%; }
+      .recap-actions .btn { width: 100%; }
+      .modal-backdrop { padding: 8px; }
+      .modal { max-height: 94vh; }
+      .modal-body { padding: 12px; }
+      .ticket-cards-grid { grid-template-columns: 1fr; }
+      .ticket-actions { flex-direction: column; }
+      .ticket-actions .btn { width: 100%; padding: 10px 14px; }
+      .toast { left: 12px; right: 12px; bottom: 14px; text-align: center; }
+      th, td { padding: 8px 10px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <h1 id="headerEventName">ATMAPRABA</h1>
+      <small id="connectionStatus">Memuat data...</small>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost" onclick="loadAllData(true)">🔄 Refresh</button>
+      <button class="btn btn-ghost" onclick="logoutAuth()">🔒 Kunci</button>
+    </div>
+  </header>
+
+  <nav class="nav-tabs">
+    <button class="tab-btn active" data-tab="scan" onclick="switchTab('scan')">📷 Scan Check-in Venue</button>
+    <button class="tab-btn" data-tab="verify" onclick="switchTab('verify')">🎟️ Verifikasi &amp; Kirim WA</button>
+    <button class="tab-btn" data-tab="recap" onclick="switchTab('recap')">📊 Rekap &amp; Pengaturan</button>
+  </nav>
+
+  <main class="container">
+    <div id="setupUrlBanner" class="alert-bar alert-info hidden">
+      <strong>Mode File Lokal:</strong> Aplikasi dibuka di luar Google Apps Script. Masukkan <b>Web App URL</b> Google Apps Script di tab
+      <a href="#" onclick="switchTab('recap'); return false;">Rekap &amp; Pengaturan</a> agar tersambung ke Google Sheets.
+    </div>
+
+    <!-- TAB 1: SCANNER VENUE -->
+    <section id="tab-scan">
+      <div class="card">
+        <div class="toolbar" style="margin-bottom: 10px;">
+          <div>
+            <h2 style="margin: 0; font-size: 17px;">Check-in Barcode Scanner USB / Kamera</h2>
+            <small style="color: var(--muted);">Colok USB scanner, pastikan kursor aktif di kotak di bawah, lalu scan barcode / QR tiket peserta.</small>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <button type="button" class="btn" id="toggleCameraBtn" onclick="toggleCameraScanner()">📸 Pakai Kamera HP/Webcam</button>
+            <button type="button" class="btn" onclick="triggerQrPhotoScan()">📷 Foto QR</button>
+            <input type="file" id="qrFileInput" accept="image/*" capture="environment" class="hidden" onchange="handleQrImageFile(event)" />
+          </div>
+        </div>
+
+        <form class="scanner-box" onsubmit="handleScanSubmit(event)">
+          <input
+            type="text"
+            id="scannerInput"
+            class="input scanner-input"
+            placeholder="Scan barcode / ketik kode tiket (misal ATM-8F3K9A)..."
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-primary scanner-submit-btn">Check-in</button>
+        </form>
+
+        <div id="cameraContainer" class="hidden">
+          <select id="cameraSelect" class="input hidden" style="margin-bottom: 8px;" onchange="switchSelectedCamera()"></select>
+          <div id="qr-reader"></div>
+        </div>
+        <div id="qr-file-temp" class="hidden"></div>
+        <div id="cameraNotice" class="alert-bar alert-info hidden" style="margin-top: 12px; margin-bottom: 0;"></div>
+
+        <div id="scanResultBanner" class="result-banner">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;">
+            <div>
+              <h3 id="scanResultTitle" class="result-title"></h3>
+              <div id="scanResultSubtitle" style="font-size: 14px;"></div>
+            </div>
+            <button id="undoCheckInBtn" class="btn btn-sm hidden" onclick="handleUndoCheckIn()">↩️ Batalkan Check-in</button>
+          </div>
+          <div id="scanResultMeta" class="result-meta"></div>
+          <div id="scanQtyAdjust" class="hidden" style="margin-top: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div>
+            <h3 style="margin: 0; font-size: 15px;">Cari Peserta / Check-in Manual</h3>
+            <small style="color: var(--muted);">Gunakan jika layar HP peserta retak atau barcode tidak terbaca.</small>
+          </div>
+          <input
+            type="text"
+            id="manualSearchInput"
+            class="input search-input-md"
+            placeholder="Cari nama, no WA, atau kode tiket..."
+            oninput="renderManualSearch()"
+          />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode Tiket</th>
+                <th>Nama Peserta</th>
+                <th>Hadir / Beli</th>
+                <th>No WA</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="manualSearchBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: VERIFIKASI & KIRIM WA -->
+    <section id="tab-verify" class="hidden">
+      <div class="card">
+        <div class="toolbar">
+          <div class="filter-pills" id="regFilterPills">
+            <button class="pill active" data-filter="all" onclick="setRegFilter('all')">Semua</button>
+            <button class="pill" data-filter="Pending" onclick="setRegFilter('Pending')">Pending</button>
+            <button class="pill" data-filter="Lunas" onclick="setRegFilter('Lunas')">Lunas</button>
+            <button class="pill" data-filter="Ditolak" onclick="setRegFilter('Ditolak')">Ditolak</button>
+          </div>
+          <input
+            type="text"
+            id="regSearchInput"
+            class="input search-input-md"
+            placeholder="Cari nama / email / WA..."
+            oninput="renderRegistrations()"
+          />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Waktu Daftar</th>
+                <th>Nama Lengkap (Transfer)</th>
+                <th>Jml Tiket</th>
+                <th>WhatsApp</th>
+                <th>Bukti / Info Bayar</th>
+                <th>Status</th>
+                <th>Aksi Panitia</th>
+              </tr>
+            </thead>
+            <tbody id="registrationsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: REKAP & PENGATURAN -->
+    <section id="tab-recap" class="hidden">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <small>Total Pendaftar GForm</small>
+          <div class="stat-val" id="statRegistrations">0</div>
+        </div>
+        <div class="stat-card">
+          <small>Total Tiket Terjual (Lunas)</small>
+          <div class="stat-val" id="statPaidTickets">0</div>
+        </div>
+        <div class="stat-card">
+          <small>Sudah Hadir (Orang)</small>
+          <div class="stat-val" id="statCheckedIn" style="color: var(--success);">0</div>
+        </div>
+        <div class="stat-card">
+          <small>Belum Hadir</small>
+          <div class="stat-val" id="statNotCheckedIn" style="color: var(--warning);">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top: 0; font-size: 16px;">Pengaturan Event &amp; Koneksi</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;">
+          <div>
+            <label style="font-size: 13px; font-weight: 600; display: block; margin-bottom: 6px;">Nama Event (tercetak di E-Ticket)</label>
+            <div style="display: flex; gap: 8px;">
+              <input type="text" id="settingEventName" class="input" placeholder="Contoh: ATMAPRABA" />
+              <button class="btn btn-primary" onclick="saveEventSettings()">Simpan</button>
+            </div>
+          </div>
+          <div>
+            <label style="font-size: 13px; font-weight: 600; display: block; margin-bottom: 6px;">PIN Keamanan Panitia</label>
+            <div style="display: flex; gap: 8px;">
+              <input type="password" id="settingAdminPin" class="input" placeholder="PIN baru (misal ATMA2027)" />
+              <button class="btn btn-primary" onclick="saveAdminPin()">Ubah PIN</button>
+            </div>
+          </div>
+          <div id="apiUrlSettingBox">
+            <label style="font-size: 13px; font-weight: 600; display: block; margin-bottom: 6px;">URL Google Apps Script Web App</label>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <input type="text" id="settingApiUrl" class="input" style="flex: 1; min-width: 180px;" placeholder="https://script.google.com/macros/s/.../exec" />
+              <button class="btn btn-primary" onclick="saveApiUrl()">Sambungkan</button>
+              <button class="btn" onclick="copyShareablePanelLink()" title="Salin link siap pakai untuk panitia lain">🔗 Copy Link Panitia</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div class="filter-pills" id="recapFilterPills">
+            <button class="pill active" data-filter="all" onclick="setRecapFilter('all')">Semua Tiket</button>
+            <button class="pill" data-filter="Hadir" onclick="setRecapFilter('Hadir')">Sudah Hadir</button>
+            <button class="pill" data-filter="Belum Hadir" onclick="setRecapFilter('Belum Hadir')">Belum Hadir</button>
+            <button class="pill" data-filter="Belum Dikirim" onclick="setRecapFilter('Belum Dikirim')">Belum Kirim WA</button>
+          </div>
+          <div class="recap-actions">
+            <input type="text" id="recapSearchInput" class="input search-input-sm" placeholder="Cari tiket / nama..." oninput="renderRecapTable()" />
+            <button class="btn" onclick="exportRecapCsv()">⬇️ Export CSV</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode Tiket</th>
+                <th>Nama Peserta</th>
+                <th>Jml Beli</th>
+                <th>Hadir</th>
+                <th>WhatsApp</th>
+                <th>Link E-Ticket</th>
+                <th>Kirim WA</th>
+                <th>Status Hadir</th>
+                <th>Waktu Check-in</th>
+              </tr>
+            </thead>
+            <tbody id="recapBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL E-TICKET -->
+  <div id="ticketModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeTicketModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <strong id="modalBuyerName" style="font-size: 16px;">E-Ticket Peserta</strong>
+          <div id="modalBuyerInfo" style="font-size: 12px; color: var(--muted);"></div>
+        </div>
+        <button class="btn btn-sm" onclick="closeTicketModal()">✕ Tutup</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-top: 0; font-size: 13px; color: var(--muted);">
+          Setiap gambar memuat <b>QR Code (2D)</b> sekaligus <b>Barcode Garis (Code 128)</b> agar bisa dibaca oleh semua tipe USB scanner maupun kamera HP.
+          Klik <b>Copy Gambar</b> lalu tekan <code>Ctrl+V</code> langsung di chat WhatsApp, atau gunakan <b>Download PNG</b>.
+        </p>
+        <div id="ticketCardsContainer" class="ticket-cards-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAYAR KUNCI PIN PANITIA -->
+  <div id="authOverlay" class="modal-backdrop hidden" style="z-index: 150;">
+    <div class="modal" style="max-width: 420px;">
+      <div class="modal-header">
+        <div>
+          <strong style="font-size: 17px; color: var(--primary);">🔐 Akses Panitia ATMAPRABA</strong>
+          <div style="font-size: 12px; color: var(--muted);">Masukkan PIN panitia untuk membuka data &amp; scanner</div>
+        </div>
+      </div>
+      <form class="modal-body" onsubmit="handleLoginSubmit(event)">
+        <div id="authApiUrlGroup" style="margin-bottom: 12px;">
+          <label style="font-size: 13px; font-weight: 600; display: block; margin-bottom: 6px;">Web App URL Apps Script</label>
+          <input type="text" id="authApiUrlInput" class="input" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div style="margin-bottom: 14px;">
+          <label style="font-size: 13px; font-weight: 600; display: block; margin-bottom: 6px;">PIN Panitia</label>
+          <input type="password" id="authPinInput" class="input" placeholder="Masukkan PIN panitia..." autocomplete="current-password" required />
+        </div>
+        <div id="authErrorMsg" class="alert-bar hidden" style="background: var(--danger-bg); border-color: #fecaca; color: #991b1b; margin-bottom: 12px;"></div>
+        <button type="submit" id="authSubmitBtn" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 15px;">Masuk</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    var state = {
+      settings: {
+        eventName: 'ATMAPRABA',
+        eventSubtitle: 'PETRA 3 CHRISTIAN SENIOR HIGH SCHOOL • ART PERFORMANCE',
+        eventSchedule: '22 JAN 2027 | AT 05.00 PM',
+        eventVenue: 'PPPK PETRA AUDITORIUM, SURABAYA',
+      },
+      registrations: [],
+      tickets: [],
+      regFilter: 'all',
+      recapFilter: 'all',
+      lastCheckedInCode: '',
+      isScanning: false,
+      lastScanAt: 0,
+      lastScanCode: '',
+      html5QrScanner: null,
+      cameraActive: false,
+    };
+
+    var isInsideAppsScript = typeof google !== 'undefined' && google.script && google.script.run;
+    var API_URL_KEY = 'event_ticketing_gas_url';
+    var ADMIN_PIN_KEY = 'event_ticketing_admin_pin';
+
+    function loadExternalScript(url) {
+      return new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = url;
+        s.async = true;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+
+    function preloadLibraries() {
+      loadExternalScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js').catch(function () {});
+      loadExternalScript('https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js').catch(function () {});
+    }
+
+    function el(tag, attrs, children) {
+      var node = document.createElement(tag);
+      if (attrs) {
+        Object.keys(attrs).forEach(function (k) {
+          if (k === 'className') node.className = attrs[k];
+          else if (k === 'text') node.textContent = attrs[k];
+          else if (k === 'style') node.style.cssText = attrs[k];
+          else if (k === 'onclick') node.onclick = attrs[k];
+          else node.setAttribute(k, attrs[k]);
+        });
+      }
+      if (children) {
+        children.forEach(function (child) {
+          if (child === null || child === undefined) return;
+          if (typeof child === 'string') node.appendChild(document.createTextNode(child));
+          else node.appendChild(child);
+        });
+      }
+      return node;
+    }
+
+    function isAuthOpen() {
+      return !document.getElementById('authOverlay').classList.contains('hidden');
+    }
+
+    function openAuthModal(message) {
+      var overlay = document.getElementById('authOverlay');
+      var apiGroup = document.getElementById('authApiUrlGroup');
+      var apiInput = document.getElementById('authApiUrlInput');
+      var errEl = document.getElementById('authErrorMsg');
+
+      if (isInsideAppsScript) {
+        apiGroup.classList.add('hidden');
+      } else {
+        apiGroup.classList.remove('hidden');
+        apiInput.value = (localStorage.getItem(API_URL_KEY) || '').trim();
+      }
+
+      if (message) {
+        errEl.textContent = message;
+        errEl.classList.remove('hidden');
+      } else {
+        errEl.classList.add('hidden');
+      }
+
+      overlay.classList.remove('hidden');
+      setTimeout(function () { document.getElementById('authPinInput').focus(); }, 80);
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      var btn = document.getElementById('authSubmitBtn');
+      var errEl = document.getElementById('authErrorMsg');
+      var pin = document.getElementById('authPinInput').value.trim();
+
+      if (!isInsideAppsScript) {
+        var url = document.getElementById('authApiUrlInput').value.trim();
+        if (!url) {
+          errEl.textContent = 'Web App URL Apps Script wajib diisi.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        localStorage.setItem(API_URL_KEY, url);
+        document.getElementById('settingApiUrl').value = url;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Memeriksa PIN...';
+      errEl.classList.add('hidden');
+
+      localStorage.setItem(ADMIN_PIN_KEY, pin);
+      try {
+        await apiCall('verifyPin', { pin: pin });
+        document.getElementById('authOverlay').classList.add('hidden');
+        document.getElementById('authPinInput').value = '';
+        await loadAllData(false);
+      } catch (err) {
+        localStorage.removeItem(ADMIN_PIN_KEY);
+        errEl.textContent = err.message || 'PIN Panitia salah.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Masuk';
+      }
+    }
+
+    function logoutAuth() {
+      localStorage.removeItem(ADMIN_PIN_KEY);
+      state.registrations = [];
+      state.tickets = [];
+      renderAll();
+      document.getElementById('connectionStatus').textContent = 'Terkunci';
+      openAuthModal('');
+    }
+
+    function initApp() {
+      try {
+        preloadLibraries();
+        if (!isInsideAppsScript) {
+          var params = new URLSearchParams(window.location.search);
+          var apiFromQuery = (params.get('api') || '').trim();
+          if (apiFromQuery) {
+            localStorage.setItem(API_URL_KEY, apiFromQuery);
+          }
+          var savedUrl = localStorage.getItem(API_URL_KEY) || '';
+          document.getElementById('settingApiUrl').value = savedUrl;
+          if (!savedUrl) {
+            document.getElementById('connectionStatus').textContent = 'Menunggu login panitia';
+          }
+        } else {
+          document.getElementById('apiUrlSettingBox').classList.add('hidden');
+        }
+
+        setupScannerAutoFocus();
+
+        var savedPin = localStorage.getItem(ADMIN_PIN_KEY) || '';
+        if (!savedPin || (!isInsideAppsScript && !localStorage.getItem(API_URL_KEY))) {
+          document.getElementById('connectionStatus').textContent = 'Terkunci — masukkan PIN panitia';
+          openAuthModal('');
+          return;
+        }
+
+        loadAllData(false);
+      } catch (err) {
+        var statusEl = document.getElementById('connectionStatus');
+        if (statusEl) statusEl.textContent = 'Error inisialisasi: ' + (err.message || err);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+
+    function setupScannerAutoFocus() {
+      var scannerInput = document.getElementById('scannerInput');
+
+      var tryFocus = function () {
+        var scanTabActive = !document.getElementById('tab-scan').classList.contains('hidden');
+        var modalOpen = !document.getElementById('ticketModal').classList.contains('hidden');
+        var activeTag = document.activeElement ? document.activeElement.tagName : '';
+        var activeId = document.activeElement ? document.activeElement.id : '';
+        if (
+          scanTabActive &&
+          !modalOpen &&
+          !isAuthOpen() &&
+          !state.cameraActive &&
+          activeId !== 'manualSearchInput' &&
+          activeTag !== 'BUTTON' &&
+          activeTag !== 'SELECT' &&
+          activeTag !== 'INPUT'
+        ) {
+          scannerInput.focus();
+        }
+      };
+
+      document.addEventListener('click', function (e) {
+        if (e.target && (e.target.id === 'manualSearchInput' || e.target.id === 'cameraSelect')) return;
+        setTimeout(tryFocus, 60);
+      });
+    }
+
+    function apiCall(action, payload) {
+      payload = Object.assign({ pin: localStorage.getItem(ADMIN_PIN_KEY) || '' }, payload || {});
+      if (isInsideAppsScript) {
+        return new Promise(function (resolve, reject) {
+          google.script.run
+            .withSuccessHandler(function (res) {
+              if (res && res.authError) {
+                localStorage.removeItem(ADMIN_PIN_KEY);
+                openAuthModal(res.error || 'PIN Panitia salah.');
+                reject(new Error(res.error || 'PIN Panitia salah.'));
+              } else if (res && res.ok === false && !res.status) {
+                reject(new Error(res.error || 'Terjadi kesalahan'));
+              } else {
+                resolve(res);
+              }
+            })
+            .withFailureHandler(function (err) { reject(new Error(err.message || String(err))); })
+            .apiBridge(action, payload);
+        });
+      }
+
+      var apiUrl = (localStorage.getItem(API_URL_KEY) || '').trim();
+      if (!apiUrl) {
+        return Promise.reject(new Error('URL Apps Script belum diisi.'));
+      }
+
+      var bodyObj = Object.assign({ action: action }, payload);
+      return fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(bodyObj),
+        redirect: 'follow',
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (res && res.authError) {
+            localStorage.removeItem(ADMIN_PIN_KEY);
+            openAuthModal(res.error || 'PIN Panitia salah.');
+            throw new Error(res.error || 'PIN Panitia salah.');
+          }
+          if (res && res.ok === false && !res.status) {
+            throw new Error(res.error || 'Terjadi kesalahan server');
+          }
+          return res;
+        });
+    }
+
+    async function loadAllData(showNotice) {
+      var statusEl = document.getElementById('connectionStatus');
+      statusEl.textContent = 'Menyinkronkan data Google Sheets...';
+      try {
+        var res = await apiCall('getAllData');
+        state.settings = res.settings || state.settings;
+        state.registrations = res.registrations || [];
+        state.tickets = res.tickets || [];
+
+        document.getElementById('headerEventName').textContent = state.settings.eventName || 'ATMAPRABA';
+        document.getElementById('settingEventName').value = state.settings.eventName || '';
+        document.getElementById('setupUrlBanner').classList.add('hidden');
+        statusEl.textContent = 'Terhubung • ' + state.tickets.length + ' tiket aktif • ' + (state.settings.eventSchedule || '');
+
+        renderAll();
+        if (showNotice) showToast('Data berhasil disinkronkan');
+      } catch (err) {
+        statusEl.textContent = 'Gagal terhubung: ' + err.message;
+        if (showNotice) showToast(err.message);
+      }
+    }
+
+    function renderAll() {
+      renderManualSearch();
+      renderRegistrations();
+      renderStats();
+      renderRecapTable();
+    }
+
+    function switchTab(tabName) {
+      ['scan', 'verify', 'recap'].forEach(function (t) {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tabName);
+      });
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      if (tabName === 'scan' && !state.cameraActive && !isAuthOpen()) {
+        setTimeout(function () { document.getElementById('scannerInput').focus(); }, 80);
+      }
+    }
+
+    function playBeep(isSuccess) {
+      try {
+        var AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        var ctx = new AudioCtx();
+        var now = ctx.currentTime;
+
+        var tones = isSuccess ? [880, 1318] : [240, 180];
+        tones.forEach(function (freq, idx) {
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = isSuccess ? 'sine' : 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+          gain.gain.setValueAtTime(0.16, now + idx * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.11);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.12);
+          osc.stop(now + idx * 0.12 + 0.11);
+        });
+      } catch (_) {}
+    }
+
+    function handleScanSubmit(e) {
+      e.preventDefault();
+      var input = document.getElementById('scannerInput');
+      var code = input.value.trim().toUpperCase();
+      input.value = '';
+      if (code) executeCheckIn(code, 'USB/Manual');
+    }
+
+    async function executeCheckIn(code, method) {
+      var now = Date.now();
+      if (state.isScanning) return;
+      if (code === state.lastScanCode && now - state.lastScanAt < 1500) return;
+
+      state.isScanning = true;
+      state.lastScanAt = now;
+      state.lastScanCode = code;
+
+      var banner = document.getElementById('scanResultBanner');
+      var titleEl = document.getElementById('scanResultTitle');
+      var subEl = document.getElementById('scanResultSubtitle');
+      var metaEl = document.getElementById('scanResultMeta');
+      var qtyAdjustEl = document.getElementById('scanQtyAdjust');
+      var undoBtn = document.getElementById('undoCheckInBtn');
+
+      banner.className = 'result-banner show';
+      titleEl.textContent = '⏳ Memeriksa tiket ' + code + '...';
+      subEl.textContent = '';
+      metaEl.innerHTML = '';
+      qtyAdjustEl.innerHTML = '';
+      qtyAdjustEl.classList.add('hidden');
+      undoBtn.classList.add('hidden');
+
+      try {
+        var res = await apiCall('checkIn', { code: code, method: method });
+        if (res.status === 'VALID') {
+          playBeep(true);
+          banner.className = 'result-banner show valid';
+          titleEl.textContent = '✅ VALID — ' + res.ticket.totalTickets + ' TIKET (' + res.ticket.name + ')';
+          subEl.textContent = res.message;
+          state.lastCheckedInCode = res.ticket.code;
+          undoBtn.classList.remove('hidden');
+          renderResultMeta(metaEl, res.ticket);
+          renderQtyAdjust(qtyAdjustEl, res.ticket);
+          await loadAllData(false);
+        } else if (res.status === 'ALREADY_CHECKED_IN') {
+          playBeep(false);
+          banner.className = 'result-banner show warning';
+          titleEl.textContent = '⚠️ KUOTA TIKET SUDAH TERPAKAI SEMUA';
+          subEl.textContent = res.message;
+          renderResultMeta(metaEl, res.ticket);
+          renderQtyAdjust(qtyAdjustEl, res.ticket);
+        } else {
+          playBeep(false);
+          banner.className = 'result-banner show error';
+          titleEl.textContent = '❌ TIKET TIDAK VALID';
+          subEl.textContent = res.message || ('Kode ' + code + ' tidak ditemukan.');
+          if (res.ticket) renderResultMeta(metaEl, res.ticket);
+        }
+      } catch (err) {
+        playBeep(false);
+        banner.className = 'result-banner show error';
+        titleEl.textContent = '❌ GAGAL MEMPROSES';
+        subEl.textContent = err.message;
+      } finally {
+        state.isScanning = false;
+        if (!state.cameraActive && method !== 'Kamera' && method !== 'Foto Kamera' && !isAuthOpen()) {
+          document.getElementById('scannerInput').focus();
+        }
+      }
+    }
+
+    function renderResultMeta(container, ticket) {
+      container.innerHTML = '';
+      var items = [
+        ['Nama Terdaftar', ticket.name],
+        ['Jumlah Dibeli', ticket.totalTickets + ' Tiket'],
+        ['Status Masuk', ticket.checkedInQty + ' / ' + ticket.totalTickets + ' Hadir'],
+        ['Kode Tiket', ticket.code],
+        ['Waktu Check-in', ticket.checkInTime || '-'],
+      ];
+      items.forEach(function (pair) {
+        container.appendChild(
+          el('div', { className: 'meta-item' }, [
+            el('small', { text: pair[0] }),
+            el('strong', { text: pair[1] }),
+          ])
+        );
+      });
+    }
+
+    function renderQtyAdjust(container, ticket) {
+      container.innerHTML = '';
+      if (!ticket || ticket.totalTickets <= 1) {
+        container.classList.add('hidden');
+        return;
+      }
+      container.classList.remove('hidden');
+      container.appendChild(el('small', { style: 'font-weight:700;color:var(--muted);', text: 'Sesuaikan jumlah orang yang baru masuk:' }));
+
+      var maxQuick = Math.min(ticket.totalTickets, 10);
+      for (var i = 1; i <= maxQuick; i++) {
+        (function (qtyVal) {
+          container.appendChild(
+            el('button', {
+              className: 'btn btn-sm' + (ticket.checkedInQty === qtyVal ? ' btn-primary' : ''),
+              text: qtyVal + ' org',
+              onclick: function () { adjustCheckedInQty(ticket.code, qtyVal); },
+            })
+          );
+        })(i);
+      }
+    }
+
+    async function adjustCheckedInQty(code, qty) {
+      try {
+        var res = await apiCall('updateCheckInQty', { code: code, qty: qty });
+        showToast('Jumlah masuk diperbarui menjadi ' + qty + ' / ' + res.ticket.totalTickets);
+        renderResultMeta(document.getElementById('scanResultMeta'), res.ticket);
+        renderQtyAdjust(document.getElementById('scanQtyAdjust'), res.ticket);
+        await loadAllData(false);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function handleUndoCheckIn() {
+      if (!state.lastCheckedInCode) return;
+      if (!confirm('Batalkan check-in untuk tiket ' + state.lastCheckedInCode + '?')) return;
+      try {
+        await apiCall('undoCheckIn', { code: state.lastCheckedInCode });
+        showToast('Check-in dibatalkan');
+        document.getElementById('scanResultBanner').classList.remove('show');
+        await loadAllData(false);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function stopCameraScanner() {
+      var container = document.getElementById('cameraContainer');
+      var selectEl = document.getElementById('cameraSelect');
+      var btn = document.getElementById('toggleCameraBtn');
+
+      if (state.html5QrScanner) {
+        await state.html5QrScanner.stop().catch(function () {});
+        try { state.html5QrScanner.clear(); } catch (_) {}
+        state.html5QrScanner = null;
+      }
+      state.cameraActive = false;
+      container.classList.add('hidden');
+      selectEl.classList.add('hidden');
+      btn.textContent = '📸 Pakai Kamera HP/Webcam';
+    }
+
+    async function ensureQrLibraryLoaded() {
+      if (typeof Html5Qrcode !== 'undefined') return;
+      try {
+        await loadExternalScript('https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js');
+      } catch (_) {
+        await loadExternalScript('https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js');
+      }
+    }
+
+    async function startCameraWithTarget(target) {
+      var formats = typeof Html5QrcodeSupportedFormats !== 'undefined'
+        ? [Html5QrcodeSupportedFormats.QR_CODE, Html5QrcodeSupportedFormats.CODE_128]
+        : undefined;
+
+      var qrReaderEl = document.getElementById('qr-reader');
+      qrReaderEl.innerHTML = '';
+
+      var scannerOpts = formats ? { formatsToSupport: formats, verbose: false } : { verbose: false };
+      state.html5QrScanner = new Html5Qrcode('qr-reader', scannerOpts);
+
+      var scanConfig = {
+        fps: 12,
+        qrbox: function (viewWidth, viewHeight) {
+          var size = Math.max(120, Math.min(250, Math.floor(Math.min(viewWidth, viewHeight) * 0.72)));
+          return { width: size, height: size };
+        },
+      };
+
+      await state.html5QrScanner.start(
+        target,
+        scanConfig,
+        function (decodedText) {
+          var cleanCode = String(decodedText || '').trim().toUpperCase();
+          if (cleanCode) executeCheckIn(cleanCode, 'Kamera');
+        },
+        function () {}
+      );
+    }
+
+    async function switchSelectedCamera() {
+      var selectEl = document.getElementById('cameraSelect');
+      var cameraId = selectEl.value;
+      if (!cameraId || !state.cameraActive) return;
+
+      if (state.html5QrScanner) {
+        await state.html5QrScanner.stop().catch(function () {});
+        try { state.html5QrScanner.clear(); } catch (_) {}
+        state.html5QrScanner = null;
+      }
+
+      try {
+        await startCameraWithTarget(cameraId);
+      } catch (err) {
+        showToast('Gagal mengganti kamera: ' + (err.message || err));
+      }
+    }
+
+    async function toggleCameraScanner() {
+      var container = document.getElementById('cameraContainer');
+      var selectEl = document.getElementById('cameraSelect');
+      var noticeEl = document.getElementById('cameraNotice');
+      var btn = document.getElementById('toggleCameraBtn');
+      noticeEl.classList.add('hidden');
+
+      if (state.cameraActive) {
+        await stopCameraScanner();
+        return;
+      }
+
+      btn.textContent = '⏳ Memuat kamera...';
+      try {
+        await ensureQrLibraryLoaded();
+      } catch (err) {
+        showToast('Library kamera gagal dimuat (cek koneksi internet).');
+        btn.textContent = '📸 Pakai Kamera HP/Webcam';
+        return;
+      }
+
+      container.classList.remove('hidden');
+      btn.textContent = '⏹️ Tutup Kamera';
+      state.cameraActive = true;
+
+      try {
+        var cameras = await Html5Qrcode.getCameras().catch(function () { return []; });
+        selectEl.innerHTML = '';
+
+        if (cameras && cameras.length > 0) {
+          var preferred = cameras[0];
+          for (var i = 0; i < cameras.length; i++) {
+            var lbl = (cameras[i].label || '').toLowerCase();
+            if (lbl.indexOf('back') !== -1 || lbl.indexOf('rear') !== -1 || lbl.indexOf('environment') !== -1) {
+              preferred = cameras[i];
+              break;
+            }
+          }
+
+          if (cameras.length > 1) {
+            cameras.forEach(function (cam, idx) {
+              selectEl.appendChild(el('option', { value: cam.id, text: cam.label || ('Kamera ' + (idx + 1)) }));
+            });
+            selectEl.value = preferred.id;
+            selectEl.classList.remove('hidden');
+          } else {
+            selectEl.classList.add('hidden');
+          }
+
+          await startCameraWithTarget(preferred.id);
+          return;
+        }
+
+        try {
+          await startCameraWithTarget({ facingMode: 'environment' });
+        } catch (_) {
+          await startCameraWithTarget({ facingMode: 'user' });
+        }
+      } catch (err) {
+        noticeEl.textContent = 'Kamera tidak dapat dibuka: ' + (err && err.message ? err.message : err);
+        noticeEl.classList.remove('hidden');
+        showToast('Kamera tidak dapat dibuka.');
+        await stopCameraScanner();
+      }
+    }
+
+    function triggerQrPhotoScan() {
+      var input = document.getElementById('qrFileInput');
+      input.value = '';
+      input.click();
+    }
+
+    async function handleQrImageFile(event) {
+      var file = event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+
+      showToast('Membaca QR / Barcode dari foto...');
+      try {
+        await ensureQrLibraryLoaded();
+        var formats = typeof Html5QrcodeSupportedFormats !== 'undefined'
+          ? [Html5QrcodeSupportedFormats.QR_CODE, Html5QrcodeSupportedFormats.CODE_128]
+          : undefined;
+        var fileScanner = new Html5Qrcode('qr-file-temp', formats ? { formatsToSupport: formats, verbose: false } : { verbose: false });
+        var decodedText = await fileScanner.scanFile(file, false);
+        try { fileScanner.clear(); } catch (_) {}
+
+        var cleanCode = String(decodedText || '').trim().toUpperCase();
+        if (cleanCode) {
+          executeCheckIn(cleanCode, 'Foto Kamera');
+        } else {
+          showToast('QR / Barcode tidak terbaca pada foto.');
+        }
+      } catch (err) {
+        showToast('QR / Barcode tidak ditemukan di foto. Pastikan gambar jelas dan tidak buram.');
+      }
+    }
+
+    function renderManualSearch() {
+      var q = (document.getElementById('manualSearchInput').value || '').trim().toLowerCase();
+      var tbody = document.getElementById('manualSearchBody');
+      tbody.innerHTML = '';
+
+      var list = state.tickets.filter(function (t) {
+        if (!q) return true;
+        return (
+          t.code.toLowerCase().indexOf(q) !== -1 ||
+          t.name.toLowerCase().indexOf(q) !== -1 ||
+          t.wa.toLowerCase().indexOf(q) !== -1
+        );
+      }).slice(0, 30);
+
+      if (list.length === 0) {
+        tbody.appendChild(
+          el('tr', null, [
+            el('td', { colspan: '6', style: 'text-align:center;color:var(--muted);', text: 'Belum ada tiket yang cocok.' }),
+          ])
+        );
+        return;
+      }
+
+      list.forEach(function (t) {
+        var isFull = t.checkedInQty >= t.totalTickets;
+        var isPartial = t.checkedInQty > 0 && t.checkedInQty < t.totalTickets;
+        var isPaid = t.paymentStatus === 'Lunas';
+
+        var badge;
+        if (isFull) {
+          badge = el('span', { className: 'badge badge-hadir', text: 'Hadir (' + t.checkInTime + ')' });
+        } else if (isPartial) {
+          badge = el('span', { className: 'badge badge-pending', text: 'Sebagian (' + t.checkedInQty + '/' + t.totalTickets + ')' });
+        } else {
+          badge = el('span', { className: 'badge badge-pending', text: 'Belum Hadir' });
+        }
+
+        var actionNode;
+        if (isFull) {
+          actionNode = el('button', {
+            className: 'btn btn-sm',
+            text: 'Batal',
+            onclick: function () { undoSpecific(t.code); },
+          });
+        } else if (isPaid) {
+          actionNode = el('button', {
+            className: 'btn btn-sm btn-success',
+            text: isPartial ? 'Check-in Sisa' : 'Check-in',
+            onclick: function () { executeCheckIn(t.code, 'Manual Cari'); },
+          });
+        } else {
+          actionNode = el('span', { className: 'badge badge-ditolak', text: t.paymentStatus });
+        }
+
+        tbody.appendChild(
+          el('tr', null, [
+            el('td', null, [el('strong', { text: t.code })]),
+            el('td', { text: t.name }),
+            el('td', { text: t.checkedInQty + ' / ' + t.totalTickets + ' org' }),
+            el('td', { text: t.wa || '-' }),
+            el('td', null, [badge]),
+            el('td', null, [actionNode]),
+          ])
+        );
+      });
+    }
+
+    async function undoSpecific(code) {
+      if (!confirm('Batalkan status hadir untuk ' + code + '?')) return;
+      await apiCall('undoCheckIn', { code: code });
+      showToast('Status check-in direset');
+      await loadAllData(false);
+    }
+
+    function setRegFilter(filter) {
+      state.regFilter = filter;
+      document.querySelectorAll('#regFilterPills .pill').forEach(function (pill) {
+        pill.classList.toggle('active', pill.dataset.filter === filter);
+      });
+      renderRegistrations();
+    }
+
+    function renderRegistrations() {
+      var q = (document.getElementById('regSearchInput').value || '').trim().toLowerCase();
+      var tbody = document.getElementById('registrationsBody');
+      tbody.innerHTML = '';
+
+      var filtered = state.registrations.filter(function (r) {
+        if (state.regFilter !== 'all' && r.status !== state.regFilter) return false;
+        if (!q) return true;
+        return (
+          r.name.toLowerCase().indexOf(q) !== -1 ||
+          r.email.toLowerCase().indexOf(q) !== -1 ||
+          r.waNormalized.toLowerCase().indexOf(q) !== -1 ||
+          r.waRaw.toLowerCase().indexOf(q) !== -1
+        );
+      });
+
+      if (filtered.length === 0) {
+        tbody.appendChild(
+          el('tr', null, [
+            el('td', { colspan: '7', style: 'text-align:center;color:var(--muted);', text: 'Belum ada data pendaftar.' }),
+          ])
+        );
+        return;
+      }
+
+      filtered.forEach(function (r) {
+        var rowTickets = state.tickets.filter(function (t) { return Number(t.sourceRow) === Number(r.rowNumber); });
+        var statusCls = r.status === 'Lunas' ? 'badge-lunas' : r.status === 'Ditolak' ? 'badge-ditolak' : 'badge-pending';
+
+        var paymentNode;
+        if (!r.paymentInfo) {
+          paymentNode = el('span', { style: 'color:var(--muted);', text: '-' });
+        } else if (r.paymentInfo.indexOf('http://') === 0 || r.paymentInfo.indexOf('https://') === 0) {
+          var firstUrl = r.paymentInfo.split(/[\s,]+/)[0];
+          paymentNode = el('a', {
+            className: 'btn btn-sm',
+            href: firstUrl,
+            target: '_blank',
+            rel: 'noopener',
+            text: '📎 Lihat Bukti',
+          });
+        } else {
+          paymentNode = el('span', { text: r.paymentInfo });
+        }
+
+        var actionCell = el('td');
+        if (r.status !== 'Lunas') {
+          actionCell.appendChild(
+            el('button', {
+              className: 'btn btn-sm btn-success',
+              text: '✅ Lunas & Buat Tiket',
+              onclick: function () { approveRegistration(r.rowNumber); },
+            })
+          );
+          if (r.status !== 'Ditolak') {
+            actionCell.appendChild(document.createTextNode(' '));
+            actionCell.appendChild(
+              el('button', {
+                className: 'btn btn-sm btn-danger',
+                text: 'Tolak',
+                onclick: function () { rejectRegistration(r.rowNumber); },
+              })
+            );
+          }
+        } else {
+          actionCell.appendChild(
+            el('button', {
+              className: 'btn btn-sm btn-primary',
+              text: '🎟️ E-Ticket',
+              onclick: function () { openTicketModal(r.rowNumber); },
+            })
+          );
+          if (r.driveUrl) {
+            actionCell.appendChild(document.createTextNode(' '));
+            actionCell.appendChild(
+              el('a', {
+                className: 'btn btn-sm',
+                href: r.driveUrl,
+                target: '_blank',
+                rel: 'noopener',
+                text: '🔗 Drive',
+              })
+            );
+          }
+        }
+
+        tbody.appendChild(
+          el('tr', null, [
+            el('td', null, [el('small', { text: r.timestamp })]),
+            el('td', null, [
+              el('strong', { text: r.name }),
+              el('br'),
+              el('small', { style: 'color:var(--muted);', text: r.email }),
+            ]),
+            el('td', null, [el('strong', { text: String(r.qty) })]),
+            el('td', { text: r.waNormalized || r.waRaw || '-' }),
+            el('td', null, [paymentNode]),
+            el('td', null, [el('span', { className: 'badge ' + statusCls, text: r.status })]),
+            actionCell,
+          ])
+        );
+      });
+    }
+
+    async function approveRegistration(rowNumber) {
+      showToast('Membuat tiket unik...');
+      try {
+        await apiCall('approveRow', { rowNumber: rowNumber });
+        await loadAllData(false);
+        showToast('Tiket siap! Membuka E-Ticket...');
+        openTicketModal(rowNumber);
+      } catch (err) {
+        showToast('Gagal: ' + err.message);
+      }
+    }
+
+    async function rejectRegistration(rowNumber) {
+      if (!confirm('Tandai pendaftar ini sebagai Ditolak?')) return;
+      try {
+        await apiCall('rejectRow', { rowNumber: rowNumber });
+        showToast('Status diubah menjadi Ditolak');
+        await loadAllData(false);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function openTicketModal(rowNumber) {
+      var reg = state.registrations.find(function (r) { return Number(r.rowNumber) === Number(rowNumber); });
+      var tickets = state.tickets.filter(function (t) { return Number(t.sourceRow) === Number(rowNumber); });
+
+      if (!reg || tickets.length === 0) {
+        showToast('Tiket belum dibuat untuk baris ini.');
+        return;
+      }
+
+      if (typeof qrcode === 'undefined') {
+        await loadExternalScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js').catch(function () {});
+      }
+      if (typeof JsBarcode === 'undefined') {
+        await loadExternalScript('https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js').catch(function () {});
+      }
+
+      document.getElementById('modalBuyerName').textContent = 'E-Ticket: ' + reg.name;
+      document.getElementById('modalBuyerInfo').textContent = 'Jumlah: ' + tickets[0].totalTickets + ' Tiket • WA: ' + (reg.waNormalized || '-');
+
+      var container = document.getElementById('ticketCardsContainer');
+      container.innerHTML = '';
+
+      tickets.forEach(function (ticket) {
+        var box = el('div', { className: 'ticket-preview-box' });
+
+        var canvas = document.createElement('canvas');
+        canvas.width = 720;
+        canvas.height = 960;
+        drawTicketOnCanvas(canvas, ticket, state.settings);
+
+        var driveStatusEl = el('div', { style: 'margin-top:8px;' });
+        renderDriveStatusBadge(driveStatusEl, ticket);
+
+        var sentBadge = el('div', { style: 'margin-top:6px;' }, [
+          ticket.waSentStatus === 'Sudah Dikirim'
+            ? el('span', { className: 'badge badge-lunas', text: '✓ Sudah Dikirim WA' })
+            : el('span', { className: 'badge badge-neutral', text: 'Belum Dikirim WA' }),
+        ]);
+
+        var actions = el('div', { className: 'ticket-actions' }, [
+          el('button', {
+            className: 'btn btn-sm btn-primary',
+            text: '📋 Copy Gambar',
+            onclick: function () { copyCanvasToClipboard(canvas); },
+          }),
+          el('button', {
+            className: 'btn btn-sm',
+            text: '⬇️ Download PNG',
+            onclick: function () { downloadCanvasPng(canvas, ticket); },
+          }),
+          el('button', {
+            className: 'btn btn-sm btn-success',
+            text: '💬 Buka Chat WA',
+            onclick: function () { openWhatsAppForTicket(ticket, sentBadge); },
+          }),
+        ]);
+
+        box.appendChild(canvas);
+        box.appendChild(driveStatusEl);
+        box.appendChild(sentBadge);
+        box.appendChild(actions);
+        container.appendChild(box);
+
+        if (!ticket.driveUrl) {
+          uploadTicketToDrive(canvas, ticket, driveStatusEl);
+        }
+      });
+
+      document.getElementById('ticketModal').classList.remove('hidden');
+    }
+
+    function renderDriveStatusBadge(container, ticket) {
+      container.innerHTML = '';
+      if (ticket.driveUrl) {
+        container.appendChild(el('span', { className: 'badge badge-lunas', text: '✓ Tersimpan di Google Drive' }));
+        container.appendChild(document.createTextNode(' '));
+        container.appendChild(
+          el('a', {
+            className: 'btn btn-sm',
+            href: ticket.driveUrl,
+            target: '_blank',
+            rel: 'noopener',
+            text: '🔗 Buka Drive',
+          })
+        );
+        container.appendChild(document.createTextNode(' '));
+        container.appendChild(
+          el('button', {
+            className: 'btn btn-sm',
+            text: '📋 Copy Link',
+            onclick: function () {
+              navigator.clipboard.writeText(ticket.driveUrl).then(function () {
+                showToast('Link Drive disalin!');
+              }).catch(function () {
+                showToast('Gagal menyalin link.');
+              });
+            },
+          })
+        );
+      } else {
+        container.appendChild(el('span', { className: 'badge badge-pending', text: '⏳ Menyimpan gambar ke Google Drive...' }));
+      }
+    }
+
+    async function uploadTicketToDrive(canvas, ticket, driveStatusEl) {
+      try {
+        var safeName = ticket.name.replace(/[^a-z0-9]/gi, '_');
+        var fileName = safeName + '_' + ticket.code + '.png';
+        var imageBase64 = canvas.toDataURL('image/png');
+        var res = await apiCall('saveTicketImage', {
+          code: ticket.code,
+          imageBase64: imageBase64,
+          fileName: fileName,
+        });
+        if (res && res.driveUrl) {
+          ticket.driveUrl = res.driveUrl;
+          renderDriveStatusBadge(driveStatusEl, ticket);
+          loadAllData(false);
+        }
+      } catch (err) {
+        driveStatusEl.innerHTML = '';
+        driveStatusEl.appendChild(el('span', { className: 'badge badge-ditolak', text: 'Gagal simpan Drive: ' + err.message }));
+      }
+    }
+
+    function closeTicketModal() {
+      document.getElementById('ticketModal').classList.add('hidden');
+    }
+
+    function drawTicketOnCanvas(canvas, ticket, settingsObj) {
+      var eventName = (typeof settingsObj === 'string' ? settingsObj : (settingsObj && settingsObj.eventName)) || 'ATMAPRABA';
+      var eventSubtitle = (settingsObj && settingsObj.eventSubtitle) || 'PETRA 3 CHRISTIAN SENIOR HIGH SCHOOL • ART PERFORMANCE';
+      var eventSchedule = (settingsObj && settingsObj.eventSchedule) || '22 JAN 2027 | AT 05.00 PM';
+      var eventVenue = (settingsObj && settingsObj.eventVenue) || 'PPPK PETRA AUDITORIUM, SURABAYA';
+
+      var ctx = canvas.getContext('2d');
+      var W = canvas.width;
+      var H = canvas.height;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(12, 12, W - 24, H - 24);
+
+      ctx.fillStyle = '#2b180a';
+      ctx.fillRect(12, 12, W - 24, 162);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fde68a';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillText(truncateText(eventSubtitle.toUpperCase(), 54), W / 2, 46);
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 44px sans-serif';
+      ctx.fillText(truncateText(eventName.toUpperCase(), 24), W / 2, 98);
+
+      ctx.fillStyle = '#fef3c7';
+      ctx.font = 'bold 17px sans-serif';
+      ctx.fillText(eventSchedule + '  •  ' + truncateText(eventVenue, 34), W / 2, 134);
+
+      ctx.fillStyle = '#d97706';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText('OFFICIAL E-TICKET', W / 2, 160);
+
+      ctx.fillStyle = '#6b7280';
+      ctx.font = 'bold 17px sans-serif';
+      ctx.fillText('NAMA PEMESAN / PESERTA', W / 2, 214);
+
+      ctx.fillStyle = '#111827';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.fillText(truncateText(ticket.name, 26), W / 2, 258);
+
+      ctx.fillStyle = '#fef3c7';
+      roundRect(ctx, W / 2 - 135, 276, 270, 40, 20);
+      ctx.fill();
+      ctx.fillStyle = '#92400e';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText('JUMLAH: ' + ticket.totalTickets + ' TIKET / ORANG', W / 2, 303);
+
+      if (typeof qrcode !== 'undefined') {
+        var qr = qrcode(0, 'M');
+        qr.addData(ticket.code);
+        qr.make();
+        var count = qr.getModuleCount();
+        var qrSize = 276;
+        var cellSize = Math.floor(qrSize / count);
+        var actualSize = cellSize * count;
+        var startX = Math.floor((W - actualSize) / 2);
+        var startY = 344;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(startX - 16, startY - 16, actualSize + 32, actualSize + 32);
+
+        ctx.fillStyle = '#000000';
+        for (var r = 0; r < count; r++) {
+          for (var c = 0; c < count; c++) {
+            if (qr.isDark(r, c)) {
+              ctx.fillRect(startX + c * cellSize, startY + r * cellSize, cellSize, cellSize);
+            }
+          }
+        }
+      }
+
+      ctx.save();
+      ctx.strokeStyle = '#d1d5db';
+      ctx.setLineDash([10, 8]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(40, 654);
+      ctx.lineTo(W - 40, 654);
+      ctx.stroke();
+      ctx.restore();
+
+      if (typeof JsBarcode !== 'undefined') {
+        var barCanvas = document.createElement('canvas');
+        JsBarcode(barCanvas, ticket.code, {
+          format: 'CODE128',
+          width: 3,
+          height: 110,
+          displayValue: false,
+          margin: 16,
+          background: '#ffffff',
+          lineColor: '#000000',
+        });
+        var bx = Math.floor((W - barCanvas.width) / 2);
+        ctx.drawImage(barCanvas, bx, 676);
+      }
+
+      ctx.fillStyle = '#111827';
+      ctx.font = 'bold 34px monospace';
+      ctx.fillText(ticket.code, W / 2, 850);
+
+      ctx.fillStyle = '#6b7280';
+      ctx.font = '18px sans-serif';
+      ctx.fillText('Tunjukkan QR / Barcode ini saat check-in di venue', W / 2, 896);
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function copyCanvasToClipboard(canvas) {
+      canvas.toBlob(async function (blob) {
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          showToast('Gambar E-Ticket disalin! Tinggal Ctrl+V di WhatsApp.');
+        } catch (err) {
+          showToast('Browser tidak mendukung copy gambar langsung. Gunakan Download PNG.');
+        }
+      }, 'image/png');
+    }
+
+    function downloadCanvasPng(canvas, ticket) {
+      var safeName = ticket.name.replace(/[^a-z0-9]/gi, '_');
+      var link = document.createElement('a');
+      link.download = safeName + '_' + ticket.code + '.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    async function openWhatsAppForTicket(ticket, badgeEl) {
+      if (!ticket.wa) {
+        showToast('Nomor WhatsApp peserta kosong.');
+        return;
+      }
+      var eventName = state.settings.eventName || 'ATMAPRABA';
+      var eventSchedule = state.settings.eventSchedule || '22 JAN 2027 | AT 05.00 PM';
+      var eventVenue = state.settings.eventVenue || 'PPPK PETRA AUDITORIUM, SURABAYA';
+      var driveLine = ticket.driveUrl ? ('\n🔗 Link E-Ticket: ' + ticket.driveUrl) : '';
+      var msg =
+        'Halo Kak *' + ticket.name + '*,\n\n' +
+        'Pembayaran kamu untuk *' + eventName + '* (Petra 3 Christian Senior High School Art Performance) sudah terverifikasi ✅.\n' +
+        '📅 ' + eventSchedule + '\n' +
+        '📍 ' + eventVenue + '\n\n' +
+        'Berikut detail tiket kamu:\n' +
+        '👥 Jumlah Tiket: *' + ticket.totalTickets + ' Tiket*\n' +
+        '🎟️ Kode Tiket: *' + ticket.code + '*' + driveLine + '\n\n' +
+        'Silakan tunjukkan gambar E-Ticket terlampir (QR / Barcode) saat scan kehadiran di venue ya. Sampai jumpa!';
+
+      var url = 'https://wa.me/' + encodeURIComponent(ticket.wa) + '?text=' + encodeURIComponent(msg);
+      window.open(url, '_blank', 'noopener');
+
+      try {
+        await apiCall('markTicketSent', { code: ticket.code });
+        ticket.waSentStatus = 'Sudah Dikirim';
+        badgeEl.innerHTML = '';
+        badgeEl.appendChild(el('span', { className: 'badge badge-lunas', text: '✓ Sudah Dikirim WA' }));
+        renderRecapTable();
+      } catch (_) {}
+    }
+
+    function renderStats() {
+      var paid = state.tickets.filter(function (t) { return t.paymentStatus === 'Lunas'; });
+      var totalPeople = paid.reduce(function (acc, t) { return acc + (t.totalTickets || 1); }, 0);
+      var checkedInPeople = paid.reduce(function (acc, t) { return acc + (t.checkedInQty || 0); }, 0);
+      document.getElementById('statRegistrations').textContent = state.registrations.length;
+      document.getElementById('statPaidTickets').textContent = totalPeople;
+      document.getElementById('statCheckedIn').textContent = checkedInPeople;
+      document.getElementById('statNotCheckedIn').textContent = Math.max(0, totalPeople - checkedInPeople);
+    }
+
+    function setRecapFilter(filter) {
+      state.recapFilter = filter;
+      document.querySelectorAll('#recapFilterPills .pill').forEach(function (pill) {
+        pill.classList.toggle('active', pill.dataset.filter === filter);
+      });
+      renderRecapTable();
+    }
+
+    function renderRecapTable() {
+      var q = (document.getElementById('recapSearchInput').value || '').trim().toLowerCase();
+      var tbody = document.getElementById('recapBody');
+      tbody.innerHTML = '';
+
+      var filtered = state.tickets.filter(function (t) {
+        var isFull = t.checkedInQty >= t.totalTickets;
+        if (state.recapFilter === 'Hadir' && t.checkedInQty === 0) return false;
+        if (state.recapFilter === 'Belum Hadir' && isFull) return false;
+        if (state.recapFilter === 'Belum Dikirim' && t.waSentStatus === 'Sudah Dikirim') return false;
+        if (!q) return true;
+        return (
+          t.code.toLowerCase().indexOf(q) !== -1 ||
+          t.name.toLowerCase().indexOf(q) !== -1 ||
+          t.wa.toLowerCase().indexOf(q) !== -1
+        );
+      });
+
+      if (filtered.length === 0) {
+        tbody.appendChild(
+          el('tr', null, [
+            el('td', { colspan: '9', style: 'text-align:center;color:var(--muted);', text: 'Tidak ada data tiket.' }),
+          ])
+        );
+        return;
+      }
+
+      filtered.forEach(function (t) {
+        var driveCell = t.driveUrl
+          ? el('a', { className: 'btn btn-sm', href: t.driveUrl, target: '_blank', rel: 'noopener', text: '🔗 Drive' })
+          : el('span', { style: 'color:var(--muted);', text: '-' });
+
+        tbody.appendChild(
+          el('tr', null, [
+            el('td', null, [el('strong', { text: t.code })]),
+            el('td', { text: t.name }),
+            el('td', { text: t.totalTickets + ' tiket' }),
+            el('td', { text: t.checkedInQty + ' / ' + t.totalTickets }),
+            el('td', { text: t.wa || '-' }),
+            el('td', null, [driveCell]),
+            el('td', null, [
+              el('span', {
+                className: 'badge ' + (t.waSentStatus === 'Sudah Dikirim' ? 'badge-lunas' : 'badge-neutral'),
+                text: t.waSentStatus,
+              }),
+            ]),
+            el('td', null, [
+              el('span', {
+                className: 'badge ' + (t.checkedInQty > 0 ? 'badge-hadir' : 'badge-pending'),
+                text: t.checkInStatus,
+              }),
+            ]),
+            el('td', null, [el('small', { text: t.checkInTime || '-' })]),
+          ])
+        );
+      });
+    }
+
+    async function saveEventSettings() {
+      var eventName = document.getElementById('settingEventName').value.trim();
+      if (!eventName) return;
+      try {
+        await apiCall('saveSettings', { settings: { eventName: eventName } });
+        state.settings.eventName = eventName;
+        document.getElementById('headerEventName').textContent = eventName;
+        showToast('Nama event disimpan');
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function saveAdminPin() {
+      var newPin = document.getElementById('settingAdminPin').value.trim();
+      if (!newPin || newPin.length < 4) {
+        showToast('PIN minimal 4 karakter.');
+        return;
+      }
+      try {
+        await apiCall('saveSettings', { settings: { adminPin: newPin } });
+        localStorage.setItem(ADMIN_PIN_KEY, newPin);
+        document.getElementById('settingAdminPin').value = '';
+        showToast('PIN Panitia berhasil diperbarui');
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function copyShareablePanelLink() {
+      var apiUrl = (localStorage.getItem(API_URL_KEY) || '').trim();
+      if (!apiUrl) {
+        showToast('Isi dan sambungkan Web App URL dulu.');
+        return;
+      }
+      var base = window.location.origin + window.location.pathname;
+      var shareUrl = base + '?api=' + encodeURIComponent(apiUrl);
+      navigator.clipboard.writeText(shareUrl).then(function () {
+        showToast('Link Panitia disalin! Tinggal kirim ke panitia + beri tahu PIN-nya.');
+      }).catch(function () {
+        prompt('Salin link panitia ini:', shareUrl);
+      });
+    }
+
+    function saveApiUrl() {
+      var url = document.getElementById('settingApiUrl').value.trim();
+      localStorage.setItem(API_URL_KEY, url);
+      showToast('URL disimpan, menyinkronkan...');
+      loadAllData(true);
+    }
+
+    function exportRecapCsv() {
+      var headers = ['Kode Tiket', 'Nama Peserta', 'Jumlah Beli', 'Jumlah Hadir', 'No WhatsApp', 'Status Bayar', 'Kirim WA', 'Status Check-in', 'Waktu Check-in', 'Link E-Ticket'];
+      var rows = state.tickets.map(function (t) {
+        return [t.code, t.name, t.totalTickets, t.checkedInQty, t.wa, t.paymentStatus, t.waSentStatus, t.checkInStatus, t.checkInTime, t.driveUrl];
+      });
+      var csv = [headers].concat(rows).map(function (r) {
+        return r.map(function (c) {
+          return '"' + String(c || '').replace(/"/g, '""') + '"';
+        }).join(',');
+      }).join('\n');
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      var link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'rekap_kehadiran_atmapraba.csv';
+      link.click();
+    }
+
+    function showToast(msg) {
+      var elToast = document.getElementById('toast');
+      elToast.textContent = msg;
+      elToast.classList.add('show');
+      clearTimeout(elToast._timer);
+      elToast._timer = setTimeout(function () { elToast.classList.remove('show'); }, 2800);
+    }
+
+    function truncateText(str, max) {
+      return str.length > max ? str.slice(0, max - 1) + '…' : str;
+    }
+  </script>
+</body>
+</html>
