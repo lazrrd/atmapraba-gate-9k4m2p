@@ -252,20 +252,31 @@
 
     .scanner-box {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
       flex-wrap: wrap;
     }
 
     .scanner-input {
       flex: 1;
-      min-width: 240px;
-      font-size: 18px;
+      min-width: 220px;
+      max-width: 380px;
+      font-size: 14px;
+      padding: 9px 12px;
+    }
+
+    .btn-scan-cam {
+      padding: 12px 20px;
+      font-size: 15px;
       font-weight: 700;
-      letter-spacing: 1px;
-      padding: 14px 16px;
-      text-transform: uppercase;
-      border: 2px solid var(--accent);
+      background: var(--primary);
+      color: var(--accent-bright);
+      border-color: var(--primary);
+    }
+
+    .btn-scan-cam:hover {
+      background: var(--primary-hover);
+      color: #fff;
     }
 
     .result-banner {
@@ -540,8 +551,8 @@
     }
 
     .scanner-submit-btn {
-      padding: 15px 22px;
-      font-size: 15px;
+      padding: 9px 16px;
+      font-size: 13px;
     }
 
     .search-input-md {
@@ -615,14 +626,21 @@
 
       .scanner-input {
         min-width: 0;
+        max-width: 100%;
         width: 100%;
         font-size: 16px;
-        padding: 12px 14px;
+        padding: 10px 12px;
       }
 
       .scanner-submit-btn {
         width: 100%;
-        padding: 13px 16px;
+        padding: 11px 16px;
+      }
+
+      .btn-scan-cam {
+        width: 100%;
+        padding: 13px 18px;
+        font-size: 15px;
       }
 
       #cameraContainer {
@@ -739,36 +757,28 @@
       <div class="card">
         <div class="toolbar" style="margin-bottom: 10px;">
           <div>
-            <h2 style="margin: 0; font-size: 17px;">Check-in Barcode Scanner</h2>
+            <h2 style="margin: 0; font-size: 17px;">Scan Barcode &amp; Cari Manual</h2>
+
           </div>
           <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-            <button type="button" class="btn" id="toggleCameraBtn" onclick="toggleCameraScanner()">📸 Scan Barcode
-            </button>
+            <button type="button" class="btn btn-scan-cam" id="toggleCameraBtn" onclick="toggleCameraScanner()">📸 Scan
+              Barcode</button>
           </div>
         </div>
 
-        <form class="scanner-box" onsubmit="handleScanSubmit(event)">
+        <form id="scannerForm" class="scanner-box" onsubmit="handleScanSubmit(event)">
           <input type="text" id="scannerInput" class="input scanner-input"
-            placeholder="ketik kode (misal ATMAPRABA-8F3K9A atau 8F3K9A)..." autocomplete="off" />
+            placeholder="Scan barcode, atau ketik nama / no WA / kode unik (misal 8F3K9A)..." autocomplete="off"
+            oninput="renderManualSearch()" />
           <button type="submit" class="btn btn-primary scanner-submit-btn">Check-in</button>
         </form>
 
-        <div id="cameraContainer" class="hidden">
+        <div id="cameraContainer" class="hidden" style="margin: 12px auto 0; max-width: 520px;">
           <div id="qr-reader"></div>
         </div>
         <div id="cameraNotice" class="alert-bar alert-info hidden" style="margin-top: 12px; margin-bottom: 0;"></div>
-      </div>
 
-      <div class="card">
-        <div class="toolbar">
-          <div>
-            <h3 style="margin: 0; font-size: 15px;">Cari Peserta / Check-in Manual</h3>
-            <small style="color: var(--muted);">Gunakan jika barcode tidak terbaca.</small>
-          </div>
-          <input type="text" id="manualSearchInput" class="input search-input-md"
-            placeholder="Cari nama, no WA, atau kode unik (misal 8F3K9A)..." oninput="renderManualSearch()" />
-        </div>
-        <div class="table-wrap">
+        <div id="manualTableWrap" class="table-wrap" style="margin-top: 16px;">
           <table>
             <thead>
               <tr>
@@ -1141,13 +1151,11 @@
         var scanTabActive = !document.getElementById('tab-scan').classList.contains('hidden');
         var modalOpen = !document.getElementById('ticketModal').classList.contains('hidden') || isScanModalOpen();
         var activeTag = document.activeElement ? document.activeElement.tagName : '';
-        var activeId = document.activeElement ? document.activeElement.id : '';
         if (
           scanTabActive &&
           !modalOpen &&
           !isAuthOpen() &&
           !state.cameraActive &&
-          activeId !== 'manualSearchInput' &&
           activeTag !== 'BUTTON' &&
           activeTag !== 'SELECT' &&
           activeTag !== 'INPUT'
@@ -1156,8 +1164,7 @@
         }
       };
 
-      document.addEventListener('click', function (e) {
-        if (e.target && (e.target.id === 'manualSearchInput' || e.target.id === 'cameraSelect')) return;
+      document.addEventListener('click', function () {
         setTimeout(tryFocus, 60);
       });
     }
@@ -1253,6 +1260,9 @@
     }
 
     function switchTab(tabName) {
+      if (tabName !== 'scan' && state.cameraActive) {
+        stopCameraScanner();
+      }
       ['scan', 'verify', 'recap'].forEach(function (t) {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tabName);
       });
@@ -1290,9 +1300,27 @@
     function handleScanSubmit(e) {
       e.preventDefault();
       var input = document.getElementById('scannerInput');
-      var code = input.value.trim().toUpperCase();
+      var raw = input.value.trim();
+      if (!raw) return;
+
+      var lower = raw.toLowerCase();
+      var upper = raw.toUpperCase();
+      var isExactCodeOrSuffix = state.tickets.some(function (t) {
+        var c = t.code.toUpperCase();
+        return c === upper || (upper.length >= 4 && upper.indexOf('-') === -1 && c.endsWith('-' + upper));
+      });
+      var matchesNameOrWa = !isExactCodeOrSuffix && state.tickets.some(function (t) {
+        return t.name.toLowerCase().indexOf(lower) !== -1 || t.wa.toLowerCase().indexOf(lower) !== -1;
+      });
+
+      if (matchesNameOrWa) {
+        renderManualSearch();
+        return;
+      }
+
       input.value = '';
-      if (code) executeCheckIn(code, 'USB/Manual');
+      renderManualSearch();
+      executeCheckIn(upper, 'USB/Manual');
     }
 
     function isScanModalOpen() {
@@ -1450,6 +1478,13 @@
       }
     }
 
+    function setCameraFocusMode(active) {
+      var formEl = document.getElementById('scannerForm');
+      var tableEl = document.getElementById('manualTableWrap');
+      if (formEl) formEl.classList.toggle('hidden', !!active);
+      if (tableEl) tableEl.classList.toggle('hidden', !!active);
+    }
+
     async function stopCameraScanner() {
       var container = document.getElementById('cameraContainer');
       var btn = document.getElementById('toggleCameraBtn');
@@ -1461,6 +1496,7 @@
       }
       state.cameraActive = false;
       container.classList.add('hidden');
+      setCameraFocusMode(false);
       btn.textContent = '📸 Scan Barcode';
     }
 
@@ -1519,11 +1555,12 @@
         await ensureQrLibraryLoaded();
       } catch (err) {
         showToast('Library kamera gagal dimuat (cek koneksi internet).');
-        btn.textContent = '📸 Pakai Kamera HP/Webcam';
+        btn.textContent = '📸 Scan Barcode';
         return;
       }
 
       container.classList.remove('hidden');
+      setCameraFocusMode(true);
       btn.textContent = '⏹️ Tutup Kamera';
       state.cameraActive = true;
 
@@ -1546,7 +1583,8 @@
     }
 
     function renderManualSearch() {
-      var q = (document.getElementById('manualSearchInput').value || '').trim().toLowerCase();
+      var inputEl = document.getElementById('scannerInput');
+      var q = (inputEl ? inputEl.value : '').trim().toLowerCase();
       var tbody = document.getElementById('manualSearchBody');
       tbody.innerHTML = '';
 
