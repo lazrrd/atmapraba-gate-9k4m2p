@@ -757,21 +757,6 @@
           <div id="qr-reader"></div>
         </div>
         <div id="cameraNotice" class="alert-bar alert-info hidden" style="margin-top: 12px; margin-bottom: 0;"></div>
-
-        <div id="scanResultBanner" class="result-banner">
-          <div
-            style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;">
-            <div>
-              <h3 id="scanResultTitle" class="result-title"></h3>
-              <div id="scanResultSubtitle" style="font-size: 14px;"></div>
-            </div>
-            <button id="undoCheckInBtn" class="btn btn-sm hidden" onclick="handleUndoCheckIn()">↩️ Batalkan
-              Check-in</button>
-          </div>
-          <div id="scanResultMeta" class="result-meta"></div>
-          <div id="scanQtyAdjust" class="hidden"
-            style="margin-top: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;"></div>
-        </div>
       </div>
 
       <div class="card">
@@ -892,6 +877,31 @@
       </div>
     </section>
   </main>
+
+  <!-- MODAL HASIL SCAN BARCODE -->
+  <div id="scanResultModal" class="modal-backdrop hidden" style="z-index: 120;"
+    onclick="if(event.target===this && !state.isScanning) closeScanResultModal()">
+    <div class="modal" style="max-width: 520px;">
+      <div id="scanResultBanner" class="result-banner show" style="margin-top: 0; border-radius: var(--radius); border-width: 3px;">
+        <div
+          style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;">
+          <div>
+            <h3 id="scanResultTitle" class="result-title"></h3>
+            <div id="scanResultSubtitle" style="font-size: 14px;"></div>
+          </div>
+          <button id="undoCheckInBtn" class="btn btn-sm hidden" onclick="handleUndoCheckIn()">↩️ Batalkan
+            Check-in</button>
+        </div>
+        <div id="scanResultMeta" class="result-meta"></div>
+        <div id="scanQtyAdjust" class="hidden"
+          style="margin-top: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;"></div>
+        <div style="margin-top: 16px;">
+          <button type="button" id="closeScanModalBtn" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 15px;"
+            onclick="closeScanResultModal()">Tutup / Scan Berikutnya</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL E-TICKET -->
   <div id="ticketModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeTicketModal()">
@@ -1127,7 +1137,7 @@
 
       var tryFocus = function () {
         var scanTabActive = !document.getElementById('tab-scan').classList.contains('hidden');
-        var modalOpen = !document.getElementById('ticketModal').classList.contains('hidden');
+        var modalOpen = !document.getElementById('ticketModal').classList.contains('hidden') || isScanModalOpen();
         var activeTag = document.activeElement ? document.activeElement.tagName : '';
         var activeId = document.activeElement ? document.activeElement.id : '';
         if (
@@ -1283,29 +1293,53 @@
       if (code) executeCheckIn(code, 'USB/Manual');
     }
 
+    function isScanModalOpen() {
+      return !document.getElementById('scanResultModal').classList.contains('hidden');
+    }
+
+    function closeScanResultModal() {
+      if (state.isScanning) return;
+      document.getElementById('scanResultModal').classList.add('hidden');
+      state.lastScanAt = Date.now();
+      if (!state.cameraActive && !isAuthOpen()) {
+        setTimeout(function () { document.getElementById('scannerInput').focus(); }, 60);
+      }
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && isScanModalOpen() && !state.isScanning) {
+        closeScanResultModal();
+      }
+    });
+
     async function executeCheckIn(code, method) {
       var now = Date.now();
       if (state.isScanning) return;
+      if (method === 'Kamera' && isScanModalOpen()) return;
       if (code === state.lastScanCode && now - state.lastScanAt < 1500) return;
 
       state.isScanning = true;
       state.lastScanAt = now;
       state.lastScanCode = code;
 
+      var modal = document.getElementById('scanResultModal');
       var banner = document.getElementById('scanResultBanner');
       var titleEl = document.getElementById('scanResultTitle');
       var subEl = document.getElementById('scanResultSubtitle');
       var metaEl = document.getElementById('scanResultMeta');
       var qtyAdjustEl = document.getElementById('scanQtyAdjust');
       var undoBtn = document.getElementById('undoCheckInBtn');
+      var closeBtn = document.getElementById('closeScanModalBtn');
 
+      modal.classList.remove('hidden');
       banner.className = 'result-banner show';
-      titleEl.textContent = '⏳ Memeriksa tiket ' + code + '...';
-      subEl.textContent = '';
+      titleEl.textContent = '⏳ Mencari data tiket ' + code + '...';
+      subEl.textContent = 'Mohon tunggu sebentar, sedang memeriksa data di Google Sheets.';
       metaEl.innerHTML = '';
       qtyAdjustEl.innerHTML = '';
       qtyAdjustEl.classList.add('hidden');
       undoBtn.classList.add('hidden');
+      closeBtn.disabled = true;
 
       try {
         var res = await apiCall('checkIn', { code: code, method: method });
@@ -1329,7 +1363,7 @@
         } else {
           playBeep(false);
           banner.className = 'result-banner show error';
-          titleEl.textContent = '❌ TIKET TIDAK VALID';
+          titleEl.textContent = '❌ TIKET TIDAK DITEMUKAN / TIDAK VALID';
           subEl.textContent = res.message || ('Kode ' + code + ' tidak ditemukan.');
           if (res.ticket) renderResultMeta(metaEl, res.ticket);
         }
@@ -1340,9 +1374,7 @@
         subEl.textContent = err.message;
       } finally {
         state.isScanning = false;
-        if (!state.cameraActive && method !== 'Kamera' && method !== 'Foto Kamera' && !isAuthOpen()) {
-          document.getElementById('scannerInput').focus();
-        }
+        closeBtn.disabled = false;
       }
     }
 
@@ -1406,7 +1438,7 @@
       try {
         await apiCall('undoCheckIn', { code: state.lastCheckedInCode });
         showToast('Check-in dibatalkan');
-        document.getElementById('scanResultBanner').classList.remove('show');
+        closeScanResultModal();
         await loadAllData(false);
       } catch (err) {
         showToast(err.message);
