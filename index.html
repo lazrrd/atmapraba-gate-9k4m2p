@@ -493,7 +493,6 @@
         </form>
 
         <div id="cameraContainer" class="hidden">
-          <select id="cameraSelect" class="input hidden" style="margin-bottom: 8px;" onchange="switchSelectedCamera()"></select>
           <div id="qr-reader"></div>
         </div>
         <div id="qr-file-temp" class="hidden"></div>
@@ -1189,7 +1188,6 @@
 
     async function stopCameraScanner() {
       var container = document.getElementById('cameraContainer');
-      var selectEl = document.getElementById('cameraSelect');
       var btn = document.getElementById('toggleCameraBtn');
 
       if (state.html5QrScanner) {
@@ -1199,7 +1197,6 @@
       }
       state.cameraActive = false;
       container.classList.add('hidden');
-      selectEl.classList.add('hidden');
       btn.textContent = '📸 Pakai Kamera HP/Webcam';
     }
 
@@ -1242,27 +1239,8 @@
       );
     }
 
-    async function switchSelectedCamera() {
-      var selectEl = document.getElementById('cameraSelect');
-      var cameraId = selectEl.value;
-      if (!cameraId || !state.cameraActive) return;
-
-      if (state.html5QrScanner) {
-        await state.html5QrScanner.stop().catch(function () {});
-        try { state.html5QrScanner.clear(); } catch (_) {}
-        state.html5QrScanner = null;
-      }
-
-      try {
-        await startCameraWithTarget(cameraId);
-      } catch (err) {
-        showToast('Gagal mengganti kamera: ' + (err.message || err));
-      }
-    }
-
     async function toggleCameraScanner() {
       var container = document.getElementById('cameraContainer');
-      var selectEl = document.getElementById('cameraSelect');
       var noticeEl = document.getElementById('cameraNotice');
       var btn = document.getElementById('toggleCameraBtn');
       noticeEl.classList.add('hidden');
@@ -1286,37 +1264,14 @@
       state.cameraActive = true;
 
       try {
-        var cameras = await Html5Qrcode.getCameras().catch(function () { return []; });
-        selectEl.innerHTML = '';
-
-        if (cameras && cameras.length > 0) {
-          var preferred = cameras[0];
-          for (var i = 0; i < cameras.length; i++) {
-            var lbl = (cameras[i].label || '').toLowerCase();
-            if (lbl.indexOf('back') !== -1 || lbl.indexOf('rear') !== -1 || lbl.indexOf('environment') !== -1) {
-              preferred = cameras[i];
-              break;
-            }
-          }
-
-          if (cameras.length > 1) {
-            cameras.forEach(function (cam, idx) {
-              selectEl.appendChild(el('option', { value: cam.id, text: cam.label || ('Kamera ' + (idx + 1)) }));
-            });
-            selectEl.value = preferred.id;
-            selectEl.classList.remove('hidden');
-          } else {
-            selectEl.classList.add('hidden');
-          }
-
-          await startCameraWithTarget(preferred.id);
-          return;
-        }
-
         try {
-          await startCameraWithTarget({ facingMode: 'environment' });
+          await startCameraWithTarget({ facingMode: { exact: 'environment' } });
         } catch (_) {
-          await startCameraWithTarget({ facingMode: 'user' });
+          try {
+            await startCameraWithTarget({ facingMode: 'environment' });
+          } catch (__) {
+            await startCameraWithTarget({ facingMode: 'user' });
+          }
         }
       } catch (err) {
         noticeEl.textContent = 'Kamera tidak dapat dibuka: ' + (err && err.message ? err.message : err);
