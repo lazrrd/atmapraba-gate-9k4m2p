@@ -1234,7 +1234,7 @@
 
     async function loadAllData(showNotice) {
       var statusEl = document.getElementById('connectionStatus');
-      statusEl.textContent = 'Menyinkronkan datas...';
+      statusEl.textContent = 'Menyinkronkan data...';
       try {
         var res = await apiCall('getAllData');
         state.settings = res.settings || state.settings;
