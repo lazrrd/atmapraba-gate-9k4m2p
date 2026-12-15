@@ -727,7 +727,7 @@
   </header>
 
   <nav class="nav-tabs">
-    <button class="tab-btn active" data-tab="scan" onclick="switchTab('scan')">📷 Scan Check-in Venue</button>
+    <button class="tab-btn active" data-tab="scan" onclick="switchTab('scan')">📷 Check-in Venue</button>
     <button class="tab-btn" data-tab="verify" onclick="switchTab('verify')">🎟️ Verifikasi &amp; Kirim WA</button>
     <button class="tab-btn" data-tab="recap" onclick="switchTab('recap')">📊 Rekap Kehadiran</button>
   </nav>
@@ -739,19 +739,17 @@
       <div class="card">
         <div class="toolbar" style="margin-bottom: 10px;">
           <div>
-            <h2 style="margin: 0; font-size: 17px;">Check-in Barcode Scanner USB / Kamera</h2>
-            <small style="color: var(--muted);">Colok USB scanner, pastikan kursor aktif di kotak di bawah, lalu scan
-              barcode / QR tiket peserta.</small>
+            <h2 style="margin: 0; font-size: 17px;">Check-in Barcode Scanner</h2>
           </div>
           <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-            <button type="button" class="btn" id="toggleCameraBtn" onclick="toggleCameraScanner()">📸 Pakai Kamera
-              HP/Webcam</button>
+            <button type="button" class="btn" id="toggleCameraBtn" onclick="toggleCameraScanner()">📸 Scan Barcode
+            </button>
           </div>
         </div>
 
         <form class="scanner-box" onsubmit="handleScanSubmit(event)">
           <input type="text" id="scannerInput" class="input scanner-input"
-            placeholder="Scan barcode / ketik kode tiket (misal ATM-8F3K9A)..." autocomplete="off" />
+            placeholder="ketik kode (misal ATMAPRABA-8F3K9A atau 8F3K9A)..." autocomplete="off" />
           <button type="submit" class="btn btn-primary scanner-submit-btn">Check-in</button>
         </form>
 
@@ -780,10 +778,10 @@
         <div class="toolbar">
           <div>
             <h3 style="margin: 0; font-size: 15px;">Cari Peserta / Check-in Manual</h3>
-            <small style="color: var(--muted);">Gunakan jika layar HP peserta retak atau barcode tidak terbaca.</small>
+            <small style="color: var(--muted);">Gunakan jika barcode tidak terbaca.</small>
           </div>
           <input type="text" id="manualSearchInput" class="input search-input-md"
-            placeholder="Cari nama, no WA, atau kode tiket..." oninput="renderManualSearch()" />
+            placeholder="Cari nama, no WA, atau kode unik (misal 8F3K9A)..." oninput="renderManualSearch()" />
         </div>
         <div class="table-wrap">
           <table>
@@ -1938,15 +1936,18 @@
         var barCanvas = document.createElement('canvas');
         JsBarcode(barCanvas, ticket.code, {
           format: 'CODE128',
-          width: 3,
+          width: 2.5,
           height: 110,
           displayValue: false,
           margin: 16,
           background: '#ffffff',
           lineColor: '#000000',
         });
-        var bx = Math.floor((W - barCanvas.width) / 2);
-        ctx.drawImage(barCanvas, bx, 676);
+        var maxBarW = W - 64;
+        var drawW = Math.min(barCanvas.width, maxBarW);
+        var drawH = Math.round(barCanvas.height * (drawW / barCanvas.width));
+        var bx = Math.floor((W - drawW) / 2);
+        ctx.drawImage(barCanvas, bx, 676, drawW, drawH);
       }
 
       ctx.fillStyle = '#111827';
