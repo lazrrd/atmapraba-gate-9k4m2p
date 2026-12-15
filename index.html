@@ -1233,7 +1233,7 @@
         state.tickets = res.tickets || [];
 
         document.getElementById('headerEventName').textContent = state.settings.eventName || 'ATMAPRABA';
-        statusEl.textContent = 'Terhubung • ' + state.tickets.length + ' tiket aktif • ' + (state.settings.eventSchedule || '');
+        statusEl.textContent = 'Terhubung • ' + state.tickets.length + ' tiket aktif';
 
         renderAll();
         if (showNotice) showToast('Data berhasil disinkronkan');
@@ -1881,7 +1881,6 @@
     function drawTicketOnCanvas(canvas, ticket, settingsObj) {
       var eventName = (typeof settingsObj === 'string' ? settingsObj : (settingsObj && settingsObj.eventName)) || 'ATMAPRABA';
       var eventSubtitle = (settingsObj && settingsObj.eventSubtitle) || 'PETRA 3 CHRISTIAN SENIOR HIGH SCHOOL • ART PERFORMANCE';
-      var eventSchedule = (settingsObj && settingsObj.eventSchedule) || '22 JAN 2027 | AT 05.00 PM';
       var eventVenue = (settingsObj && settingsObj.eventVenue) || 'PPPK PETRA AUDITORIUM, SURABAYA';
 
       var ctx = canvas.getContext('2d');
@@ -1909,7 +1908,7 @@
 
       ctx.fillStyle = '#fef3c7';
       ctx.font = 'bold 17px sans-serif';
-      ctx.fillText(eventSchedule + '  •  ' + truncateText(eventVenue, 34), W / 2, 134);
+      ctx.fillText(truncateText(eventVenue, 48), W / 2, 134);
 
       ctx.fillStyle = '#d97706';
       ctx.font = 'bold 13px sans-serif';
@@ -2026,13 +2025,11 @@
         return;
       }
       var eventName = state.settings.eventName || 'ATMAPRABA';
-      var eventSchedule = state.settings.eventSchedule || '22 JAN 2027 | AT 05.00 PM';
       var eventVenue = state.settings.eventVenue || 'PPPK PETRA AUDITORIUM, SURABAYA';
       var driveLine = ticket.driveUrl ? ('\n🔗 Link E-Ticket: ' + ticket.driveUrl) : '';
       var msg =
         'Halo Kak *' + ticket.name + '*,\n\n' +
         'Pembayaran kamu untuk *' + eventName + '* (Petra 3 Christian Senior High School Art Performance) sudah terverifikasi ✅.\n' +
-        '📅 ' + eventSchedule + '\n' +
         '📍 ' + eventVenue + '\n\n' +
         'Berikut detail tiket kamu:\n' +
         '👥 Jumlah Tiket: *' + ticket.totalTickets + ' Tiket*\n' +
