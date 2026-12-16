@@ -1010,7 +1010,6 @@
 
     function preloadLibraries() {
       loadExternalScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js').catch(function () { });
-      loadExternalScript('https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js').catch(function () { });
     }
 
     function el(tag, attrs, children) {
@@ -1804,9 +1803,6 @@
       if (typeof qrcode === 'undefined') {
         await loadExternalScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js').catch(function () { });
       }
-      if (typeof JsBarcode === 'undefined') {
-        await loadExternalScript('https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js').catch(function () { });
-      }
 
       document.getElementById('modalBuyerName').textContent = 'E-Ticket: ' + reg.name;
       document.getElementById('modalBuyerInfo').textContent = 'Jumlah: ' + tickets[0].totalTickets + ' Tiket • WA: ' + (reg.waNormalized || '-');
@@ -1815,21 +1811,27 @@
       container.innerHTML = '';
 
       tickets.forEach(function (ticket) {
+        if (/^https?:\/\//i.test(ticket.name) && reg.name && !/^https?:\/\//i.test(reg.name)) {
+          ticket.name = reg.name;
+        }
         var box = el('div', { className: 'ticket-preview-box' });
 
         var canvas = document.createElement('canvas');
         canvas.width = 720;
-        canvas.height = 960;
+        canvas.height = 800;
         drawTicketOnCanvas(canvas, ticket, state.settings);
 
-        var driveStatusEl = el('div', { style: 'margin-top:8px;' });
-        renderDriveStatusBadge(driveStatusEl, ticket);
-
-        var sentBadge = el('div', { style: 'margin-top:6px;' }, [
+        var sentBadge = el('div', { style: 'margin-top:8px;' }, [
           ticket.waSentStatus === 'Sudah Dikirim'
             ? el('span', { className: 'badge badge-lunas', text: '✓ Sudah Dikirim WA' })
             : el('span', { className: 'badge badge-neutral', text: 'Belum Dikirim WA' }),
         ]);
+
+        var waBtn = el('button', {
+          className: 'btn btn-sm btn-success',
+          text: '💬 Buka Chat WA',
+          onclick: function () { openWhatsAppForTicket(ticket, sentBadge); },
+        });
 
         var actions = el('div', { className: 'ticket-actions' }, [
           el('button', {
@@ -1842,61 +1844,23 @@
             text: '⬇️ Download PNG',
             onclick: function () { downloadCanvasPng(canvas, ticket); },
           }),
-          el('button', {
-            className: 'btn btn-sm btn-success',
-            text: '💬 Buka Chat WA',
-            onclick: function () { openWhatsAppForTicket(ticket, sentBadge); },
-          }),
+          waBtn,
         ]);
 
         box.appendChild(canvas);
-        box.appendChild(driveStatusEl);
         box.appendChild(sentBadge);
         box.appendChild(actions);
         container.appendChild(box);
 
         if (!ticket.driveUrl) {
-          uploadTicketToDrive(canvas, ticket, driveStatusEl);
+          uploadTicketToDrive(canvas, ticket);
         }
       });
 
       document.getElementById('ticketModal').classList.remove('hidden');
     }
 
-    function renderDriveStatusBadge(container, ticket) {
-      container.innerHTML = '';
-      if (ticket.driveUrl) {
-        container.appendChild(el('span', { className: 'badge badge-lunas', text: '✓ Tersimpan di Google Drive' }));
-        container.appendChild(document.createTextNode(' '));
-        container.appendChild(
-          el('a', {
-            className: 'btn btn-sm',
-            href: ticket.driveUrl,
-            target: '_blank',
-            rel: 'noopener',
-            text: '🔗 Buka Drive',
-          })
-        );
-        container.appendChild(document.createTextNode(' '));
-        container.appendChild(
-          el('button', {
-            className: 'btn btn-sm',
-            text: '📋 Copy Link',
-            onclick: function () {
-              navigator.clipboard.writeText(ticket.driveUrl).then(function () {
-                showToast('Link Drive disalin!');
-              }).catch(function () {
-                showToast('Gagal menyalin link.');
-              });
-            },
-          })
-        );
-      } else {
-        container.appendChild(el('span', { className: 'badge badge-pending', text: '⏳ Menyimpan gambar ke Google Drive...' }));
-      }
-    }
-
-    async function uploadTicketToDrive(canvas, ticket, driveStatusEl) {
+    async function uploadTicketToDrive(canvas, ticket) {
       try {
         var safeName = ticket.name.replace(/[^a-z0-9]/gi, '_');
         var fileName = safeName + '_' + ticket.code + '.png';
@@ -1908,13 +1872,9 @@
         });
         if (res && res.driveUrl) {
           ticket.driveUrl = res.driveUrl;
-          renderDriveStatusBadge(driveStatusEl, ticket);
           loadAllData(false);
         }
-      } catch (err) {
-        driveStatusEl.innerHTML = '';
-        driveStatusEl.appendChild(el('span', { className: 'badge badge-ditolak', text: 'Gagal simpan Drive: ' + err.message }));
-      }
+      } catch (_) { }
     }
 
     function closeTicketModal() {
@@ -1977,14 +1937,14 @@
         qr.addData(ticket.code);
         qr.make();
         var count = qr.getModuleCount();
-        var qrSize = 276;
+        var qrSize = 310;
         var cellSize = Math.floor(qrSize / count);
         var actualSize = cellSize * count;
         var startX = Math.floor((W - actualSize) / 2);
-        var startY = 344;
+        var startY = 342;
 
         ctx.fillStyle = '#ffffff';
-        ctx.fillRect(startX - 16, startY - 16, actualSize + 32, actualSize + 32);
+        ctx.fillRect(startX - 18, startY - 18, actualSize + 36, actualSize + 36);
 
         ctx.fillStyle = '#000000';
         for (var r = 0; r < count; r++) {
@@ -1996,41 +1956,13 @@
         }
       }
 
-      ctx.save();
-      ctx.strokeStyle = '#d1d5db';
-      ctx.setLineDash([10, 8]);
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(40, 654);
-      ctx.lineTo(W - 40, 654);
-      ctx.stroke();
-      ctx.restore();
-
-      if (typeof JsBarcode !== 'undefined') {
-        var barCanvas = document.createElement('canvas');
-        JsBarcode(barCanvas, ticket.code, {
-          format: 'CODE128',
-          width: 2.5,
-          height: 110,
-          displayValue: false,
-          margin: 16,
-          background: '#ffffff',
-          lineColor: '#000000',
-        });
-        var maxBarW = W - 64;
-        var drawW = Math.min(barCanvas.width, maxBarW);
-        var drawH = Math.round(barCanvas.height * (drawW / barCanvas.width));
-        var bx = Math.floor((W - drawW) / 2);
-        ctx.drawImage(barCanvas, bx, 676, drawW, drawH);
-      }
-
       ctx.fillStyle = '#111827';
       ctx.font = 'bold 34px monospace';
-      ctx.fillText(ticket.code, W / 2, 850);
+      ctx.fillText(ticket.code, W / 2, 704);
 
       ctx.fillStyle = '#6b7280';
       ctx.font = '18px sans-serif';
-      ctx.fillText('Tunjukkan QR / Barcode ini saat check-in di venue', W / 2, 896);
+      ctx.fillText('Tunjukkan QR Code ini saat check-in di venue', W / 2, 750);
     }
 
     function roundRect(ctx, x, y, w, h, r) {
@@ -2068,16 +2000,16 @@
         return;
       }
       var eventName = state.settings.eventName || 'ATMAPRABA';
-      var eventVenue = state.settings.eventVenue || 'PPPK PETRA AUDITORIUM, SURABAYA';
-      var driveLine = ticket.driveUrl ? ('\n🔗 Link E-Ticket: ' + ticket.driveUrl) : '';
+      var hour = new Date().getHours();
+      var salam = hour < 11 ? 'Pagi' : hour < 15 ? 'Siang' : hour < 18 ? 'Sore' : 'Malam';
       var msg =
-        'Halo Kak *' + ticket.name + '*,\n\n' +
-        'Pembayaran kamu untuk *' + eventName + '* (Petra 3 Christian Senior High School Art Performance) sudah terverifikasi ✅.\n' +
-        '📍 ' + eventVenue + '\n\n' +
-        'Berikut detail tiket kamu:\n' +
-        '👥 Jumlah Tiket: *' + ticket.totalTickets + ' Tiket*\n' +
-        '🎟️ Kode Tiket: *' + ticket.code + '*' + driveLine + '\n\n' +
-        'Silakan tunjukkan gambar E-Ticket terlampir (QR / Barcode) saat scan kehadiran di venue ya. Sampai jumpa!';
+        'Selamat ' + salam + ' Bapak/Ibu/Sdr ' + ticket.name + ',\n\n' +
+        'Pembayaran untuk *' + eventName + '* Petra 3 Christian Senior High School Art Performance sudah terverifikasi.\n\n' +
+        'Berikut detail tiket Bapak/Ibu/Sdr:\n' +
+        '• Jumlah Tiket: ' + ticket.totalTickets + '\n' +
+        '• Kode Tiket: *' + ticket.code + '*\n\n' +
+        'Silakan tunjukkan gambar E-Ticket terlampir (QR Code) saat scan kehadiran di venue. Sampai jumpa!\n' +
+        'Tuhan Memberkati';
 
       var url = 'https://wa.me/' + encodeURIComponent(ticket.wa) + '?text=' + encodeURIComponent(msg);
       window.open(url, '_blank', 'noopener');
