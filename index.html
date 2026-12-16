@@ -2475,18 +2475,13 @@
       ctx.font = 'bold 30px monospace';
       ctx.fillText(ticket.code, W / 2, 724);
 
-      // Badge kategori di bawah kode unik: Kuning (Internal) / Hijau (Reguler)
-      ctx.save();
+      // Pill kategori di bawah kode unik (model sama seperti pill jumlah tiket: Kuning = SISWA & ORANG TUA, Hijau = REGULER)
       ctx.fillStyle = isInternal ? '#fef08a' : '#dcfce7';
-      ctx.strokeStyle = isInternal ? '#ca8a04' : '#16a34a';
-      ctx.lineWidth = 2;
-      roundRect(ctx, W / 2 - 175, 742, 350, 38, 19);
+      roundRect(ctx, W / 2 - 150, 742, 300, 40, 20);
       ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = isInternal ? '#713f12' : '#14532d';
-      ctx.font = 'bold 17px sans-serif';
-      ctx.fillText(isInternal ? 'SISWA & ORTU (INTERNAL)' : 'BERBAYAR (REGULER)', W / 2, 767);
-      ctx.restore();
+      ctx.fillStyle = isInternal ? '#854d0e' : '#166534';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText(isInternal ? 'SISWA & ORANG TUA' : 'REGULER', W / 2, 769);
 
       ctx.fillStyle = '#6b7280';
       ctx.font = '16px sans-serif';
