@@ -778,7 +778,7 @@
         </div>
         <div id="cameraNotice" class="alert-bar alert-info hidden" style="margin-top: 12px; margin-bottom: 0;"></div>
 
-        <div id="manualTableWrap" class="table-wrap" style="margin-top: 16px;">
+        <div id="manualTableWrap" class="table-wrap hidden" style="margin-top: 16px;">
           <table>
             <thead>
               <tr>
@@ -1507,7 +1507,11 @@
       var formEl = document.getElementById('scannerForm');
       var tableEl = document.getElementById('manualTableWrap');
       if (formEl) formEl.classList.toggle('hidden', !!active);
-      if (tableEl) tableEl.classList.toggle('hidden', !!active);
+      if (active) {
+        if (tableEl) tableEl.classList.add('hidden');
+      } else {
+        renderManualSearch();
+      }
     }
 
     async function stopCameraScanner() {
@@ -1609,12 +1613,19 @@
 
     function renderManualSearch() {
       var inputEl = document.getElementById('scannerInput');
+      var tableWrap = document.getElementById('manualTableWrap');
       var q = (inputEl ? inputEl.value : '').trim().toLowerCase();
       var tbody = document.getElementById('manualSearchBody');
       tbody.innerHTML = '';
 
+      if (!q || state.cameraActive) {
+        if (tableWrap) tableWrap.classList.add('hidden');
+        return;
+      }
+
+      if (tableWrap) tableWrap.classList.remove('hidden');
+
       var list = state.tickets.filter(function (t) {
-        if (!q) return true;
         return (
           t.code.toLowerCase().indexOf(q) !== -1 ||
           t.name.toLowerCase().indexOf(q) !== -1 ||
@@ -1625,7 +1636,7 @@
       if (list.length === 0) {
         tbody.appendChild(
           el('tr', null, [
-            el('td', { colspan: '6', style: 'text-align:center;color:var(--muted);', text: 'Belum ada tiket yang cocok.' }),
+            el('td', { colspan: '6', style: 'text-align:center;color:var(--muted);', text: 'Tidak ada tiket yang cocok.' }),
           ])
         );
         return;
@@ -1740,7 +1751,7 @@
           actionCell.appendChild(
             el('button', {
               className: 'btn btn-sm btn-success',
-              text: '✅ Lunas & Buat Tiket',
+              text: 'Verivikasi & Buat Tiket',
               onclick: function () { approveRegistration(r.rowNumber); },
             })
           );
