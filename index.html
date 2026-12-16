@@ -1861,9 +1861,10 @@
 
         var waBtn = el('button', {
           className: 'btn btn-sm btn-success',
-          text: '💬 Buka Chat WA',
+          text: ticket.driveUrl ? '💬 Buka Chat WA' : '⏳ Menyiapkan Link...',
           onclick: function () { openWhatsAppForTicket(ticket, sentBadge); },
         });
+        if (!ticket.driveUrl) waBtn.disabled = true;
 
         var actions = el('div', { className: 'ticket-actions' }, [
           el('button', {
@@ -1885,7 +1886,7 @@
         container.appendChild(box);
 
         if (!ticket.driveUrl) {
-          uploadTicketToDrive(canvas, ticket);
+          uploadTicketToDrive(canvas, ticket, waBtn);
         }
       });
 
@@ -1897,7 +1898,7 @@
       return cleanName + '_' + (ticket.totalTickets || 1) + '.png';
     }
 
-    async function uploadTicketToDrive(canvas, ticket) {
+    async function uploadTicketToDrive(canvas, ticket, waBtn) {
       try {
         var fileName = formatTicketFileName(ticket);
         var imageBase64 = canvas.toDataURL('image/png');
@@ -1910,7 +1911,13 @@
           ticket.driveUrl = res.driveUrl;
           loadAllData(false);
         }
-      } catch (_) { }
+      } catch (_) {
+      } finally {
+        if (waBtn) {
+          waBtn.disabled = false;
+          waBtn.textContent = '💬 Buka Chat WA';
+        }
+      }
     }
 
     function closeTicketModal() {
@@ -2068,7 +2075,8 @@
         'Pembayaran untuk *' + eventName + '* Petra 3 Christian Senior High School sudah terverifikasi.\n\n' +
         'Berikut detail tiket Bapak/Ibu/Sdr:\n' +
         '• Jumlah Tiket: ' + ticket.totalTickets + '\n' +
-        '• Kode Tiket: *' + ticket.code + '*\n\n' +
+        '• Kode Tiket: *' + ticket.code + '*\n' +
+        '• Barcode: ' + (ticket.driveUrl || '-') + '\n\n' +
         'Silakan tunjukkan gambar E-Ticket terlampir (QR Code) saat scan kehadiran di venue. Sampai jumpa!\n' +
         'Tuhan Memberkati';
 
