@@ -1860,10 +1860,14 @@
       document.getElementById('ticketModal').classList.remove('hidden');
     }
 
+    function formatTicketFileName(ticket) {
+      var cleanName = String(ticket.name || 'Peserta').trim().replace(/[\\/:*?"<>|]/g, '') || 'Peserta';
+      return cleanName + '_' + (ticket.totalTickets || 1) + '.png';
+    }
+
     async function uploadTicketToDrive(canvas, ticket) {
       try {
-        var safeName = ticket.name.replace(/[^a-z0-9]/gi, '_');
-        var fileName = safeName + '_' + ticket.code + '.png';
+        var fileName = formatTicketFileName(ticket);
         var imageBase64 = canvas.toDataURL('image/png');
         var res = await apiCall('saveTicketImage', {
           code: ticket.code,
@@ -1987,9 +1991,8 @@
     }
 
     function downloadCanvasPng(canvas, ticket) {
-      var safeName = ticket.name.replace(/[^a-z0-9]/gi, '_');
       var link = document.createElement('a');
-      link.download = safeName + '_' + ticket.code + '.png';
+      link.download = formatTicketFileName(ticket);
       link.href = canvas.toDataURL('image/png');
       link.click();
     }
