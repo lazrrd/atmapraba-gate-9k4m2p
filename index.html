@@ -242,6 +242,18 @@
       color: #5c4938;
     }
 
+    .badge-internal {
+      background: #fef08a;
+      color: #713f12;
+      border: 1px solid #eab308;
+    }
+
+    .badge-reguler {
+      background: #dcfce7;
+      color: #14532d;
+      border: 1px solid #22c55e;
+    }
+
     .input,
     select {
       width: 100%;
@@ -764,6 +776,7 @@
     <button class="tab-btn active" data-tab="scan" onclick="switchTab('scan')">📷 Check-in Venue</button>
     <button class="tab-btn" data-tab="verify" onclick="switchTab('verify')">🎟️ Verifikasi &amp; Kirim WA</button>
     <button class="tab-btn" data-tab="recap" onclick="switchTab('recap')">📊 Rekap Kehadiran</button>
+    <button class="tab-btn" data-tab="student-recap" onclick="switchTab('student-recap')">🟡 Rekap Siswa</button>
   </nav>
 
   <main class="container">
@@ -814,7 +827,14 @@
 
     <!-- TAB 2: VERIFIKASI & KIRIM WA -->
     <section id="tab-verify" class="hidden">
-      <div class="card">
+      <div class="card" style="padding: 12px 16px;">
+        <div class="filter-pills" id="verifyModePills">
+          <button class="pill active" data-mode="umum" onclick="setVerifyMode('umum')">🟢 Berbayar (Reguler)</button>
+          <button class="pill" data-mode="internal" onclick="setVerifyMode('internal')">🟡 Siswa &amp; Ortu (Internal)</button>
+        </div>
+      </div>
+
+      <div id="verifyUmumCard" class="card">
         <div class="toolbar">
           <div class="filter-pills" id="regFilterPills">
             <button class="pill active" data-filter="all" onclick="setRegFilter('all')">Semua</button>
@@ -843,17 +863,65 @@
           </table>
         </div>
       </div>
+
+      <div id="verifyInternalCard" class="card hidden">
+        <div class="toolbar">
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+            <select id="studentClassFilter" class="input" style="width: auto; min-width: 150px;"
+              onchange="renderStudents()">
+              <option value="all">Semua Kelas</option>
+            </select>
+            <input type="text" id="studentSearchInput" class="input search-input-sm"
+              placeholder="Cari siswa / absen / kode..." oninput="renderStudents()" />
+          </div>
+          <div class="recap-actions">
+            <button type="button" class="btn" id="btnGenStudentCodes" onclick="handleGenerateStudentCodes()">⚡ Generate Kode Siswa</button>
+            <button type="button" class="btn btn-primary" id="btnBatchDriveStudents" onclick="handleBatchUploadStudentTickets()">☁️ Simpan E-Ticket ke Drive (Per Kelas)</button>
+          </div>
+        </div>
+        <div id="batchDriveStatus" class="alert-bar alert-info hidden" style="margin-bottom: 12px;"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Absen</th>
+                <th>Kelas</th>
+                <th>Nama Siswa</th>
+                <th>No WA Ortu</th>
+                <th>Kuota</th>
+                <th>Kode Tiket</th>
+                <th>Drive</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="studentsBody"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 3: REKAP KEHADIRAN -->
     <section id="tab-recap" class="hidden">
+      <div style="margin-bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between;">
+        <div class="filter-pills" id="recapCategoryPills">
+          <button class="pill active" data-cat="all" onclick="setRecapCategory('all')">Semua Kategori</button>
+          <button class="pill" data-cat="Umum" onclick="setRecapCategory('Umum')">🟢 Berbayar (Reguler)</button>
+          <button class="pill" data-cat="Internal" onclick="setRecapCategory('Internal')">🟡 Siswa &amp; Ortu (Internal)</button>
+        </div>
+        <select id="recapClassFilter" class="input hidden" style="width: auto; min-width: 150px;"
+          onchange="renderRecap()">
+          <option value="all">Semua Kelas</option>
+        </select>
+      </div>
+
       <div class="stats-grid">
         <div class="stat-card">
-          <small>Total Pendaftar GForm</small>
+          <small id="statLabelCount">Total Tiket Lunas</small>
           <div class="stat-val" id="statRegistrations">0</div>
         </div>
         <div class="stat-card">
-          <small>Total Tiket Terjual (Lunas)</small>
+          <small id="statLabelQuota">Total Kuota Orang</small>
           <div class="stat-val" id="statPaidTickets">0</div>
         </div>
         <div class="stat-card">
@@ -861,7 +929,7 @@
           <div class="stat-val" id="statCheckedIn" style="color: var(--success);">0</div>
         </div>
         <div class="stat-card">
-          <small>Belum Hadir</small>
+          <small>Belum Hadir (Orang)</small>
           <div class="stat-val" id="statNotCheckedIn" style="color: var(--warning);">0</div>
         </div>
       </div>
@@ -871,12 +939,13 @@
           <div class="filter-pills" id="recapFilterPills">
             <button class="pill active" data-filter="all" onclick="setRecapFilter('all')">Semua Tiket</button>
             <button class="pill" data-filter="Hadir" onclick="setRecapFilter('Hadir')">Sudah Hadir</button>
+            <button class="pill" data-filter="Sebagian" onclick="setRecapFilter('Sebagian')">Baru Sebagian</button>
             <button class="pill" data-filter="Belum Hadir" onclick="setRecapFilter('Belum Hadir')">Belum Hadir</button>
             <button class="pill" data-filter="Belum Dikirim" onclick="setRecapFilter('Belum Dikirim')">Belum Kirim
               WA</button>
           </div>
           <div class="recap-actions">
-            <input type="text" id="recapSearchInput" class="input search-input-sm" placeholder="Cari tiket / nama..."
+            <input type="text" id="recapSearchInput" class="input search-input-sm" placeholder="Cari tiket / nama / kelas..."
               oninput="renderRecapTable()" />
             <button class="btn" onclick="exportRecapCsv()">⬇️ Export CSV</button>
           </div>
@@ -887,8 +956,9 @@
             <thead>
               <tr>
                 <th>Kode Tiket</th>
-                <th>Nama Peserta</th>
-                <th>Jml Beli</th>
+                <th>Kategori / Kelas</th>
+                <th>Nama</th>
+                <th>Kuota</th>
                 <th>Hadir</th>
                 <th>WhatsApp</th>
                 <th>Link E-Ticket</th>
@@ -898,6 +968,83 @@
               </tr>
             </thead>
             <tbody id="recapBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: REKAP KEHADIRAN SISWA (INTERNAL) -->
+    <section id="tab-student-recap" class="hidden">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <small>Total Siswa Terdaftar</small>
+          <div class="stat-val" id="srStatStudents">0</div>
+        </div>
+        <div class="stat-card">
+          <small>Total Kuota Orang Tua</small>
+          <div class="stat-val" id="srStatQuota">0</div>
+        </div>
+        <div class="stat-card">
+          <small>Orang Tua Hadir</small>
+          <div class="stat-val" id="srStatCheckedIn" style="color: var(--success);">0</div>
+        </div>
+        <div class="stat-card">
+          <small>Belum Hadir (Kuota)</small>
+          <div class="stat-val" id="srStatNotCheckedIn" style="color: var(--warning);">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top: 0; margin-bottom: 10px; font-size: 16px;">Ringkasan Kehadiran Per Kelas</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kelas</th>
+                <th>Jml Siswa</th>
+                <th>Lengkap (2/2)</th>
+                <th>Sebagian (1/2)</th>
+                <th>Belum Hadir (0/2)</th>
+                <th>Total Ortu Hadir</th>
+              </tr>
+            </thead>
+            <tbody id="srClassSummaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div class="filter-pills" id="srFilterPills">
+            <button class="pill active" data-filter="all" onclick="setStudentRecapFilter('all')">Semua</button>
+            <button class="pill" data-filter="Hadir" onclick="setStudentRecapFilter('Hadir')">Lengkap (2/2)</button>
+            <button class="pill" data-filter="Sebagian" onclick="setStudentRecapFilter('Sebagian')">Sebagian (1/2)</button>
+            <button class="pill" data-filter="Belum Hadir" onclick="setStudentRecapFilter('Belum Hadir')">Belum Hadir (0/2)</button>
+          </div>
+          <div class="recap-actions">
+            <select id="srClassFilter" class="input" style="width: auto; min-width: 140px;" onchange="renderStudentRecap()">
+              <option value="all">Semua Kelas</option>
+            </select>
+            <input type="text" id="srSearchInput" class="input search-input-sm" placeholder="Cari siswa / absen / kode..."
+              oninput="renderStudentRecapTable()" />
+            <button class="btn" onclick="exportStudentRecapCsv()">⬇️ Export CSV Siswa</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Absen</th>
+                <th>Kelas</th>
+                <th>Nama Siswa</th>
+                <th>Kode Tiket</th>
+                <th>Ortu Hadir</th>
+                <th>Status</th>
+                <th>Waktu Check-in</th>
+              </tr>
+            </thead>
+            <tbody id="srDetailBody"></tbody>
           </table>
         </div>
       </div>
@@ -913,6 +1060,7 @@
         <div
           style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;">
           <div>
+            <div id="scanCategoryBadge" style="margin-bottom: 6px;"></div>
             <h3 id="scanResultTitle" class="result-title"></h3>
             <div id="scanResultSubtitle" style="font-size: 14px;"></div>
           </div>
@@ -987,9 +1135,13 @@
         eventVenue: 'PPPK PETRA AUDITORIUM, SURABAYA',
       },
       registrations: [],
+      students: [],
       tickets: [],
+      verifyMode: 'umum',
       regFilter: 'all',
+      recapCategory: 'all',
       recapFilter: 'all',
+      studentRecapFilter: 'all',
       lastCheckedInCode: '',
       isScanning: false,
       lastScanAt: 0,
@@ -1274,8 +1426,10 @@
         var res = await apiCall('getAllData');
         state.settings = res.settings || state.settings;
         state.registrations = res.registrations || [];
+        state.students = res.students || [];
         state.tickets = res.tickets || [];
 
+        populateClassDropdowns();
         document.getElementById('headerEventName').textContent = state.settings.eventName || 'ATMAPRABA';
         statusEl.textContent = 'Terhubung • ' + state.tickets.length + ' tiket aktif';
 
@@ -1287,18 +1441,42 @@
       }
     }
 
+    function populateClassDropdowns() {
+      var classSet = {};
+      state.students.forEach(function (s) {
+        if (s.className) classSet[s.className] = true;
+      });
+      state.tickets.forEach(function (t) {
+        if (t.className) classSet[t.className] = true;
+      });
+      var classes = Object.keys(classSet).sort();
+
+      ['studentClassFilter', 'recapClassFilter', 'srClassFilter'].forEach(function (selId) {
+        var sel = document.getElementById(selId);
+        if (!sel) return;
+        var prev = sel.value || 'all';
+        sel.innerHTML = '';
+        sel.appendChild(el('option', { value: 'all', text: 'Semua Kelas' }));
+        classes.forEach(function (cls) {
+          sel.appendChild(el('option', { value: cls, text: cls }));
+        });
+        sel.value = classSet[prev] ? prev : 'all';
+      });
+    }
+
     function renderAll() {
       renderManualSearch();
       renderRegistrations();
-      renderStats();
-      renderRecapTable();
+      renderStudents();
+      renderRecap();
+      renderStudentRecap();
     }
 
     function switchTab(tabName) {
       if (tabName !== 'scan' && state.cameraActive) {
         stopCameraScanner();
       }
-      ['scan', 'verify', 'recap'].forEach(function (t) {
+      ['scan', 'verify', 'recap', 'student-recap'].forEach(function (t) {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tabName);
       });
       document.querySelectorAll('.tab-btn').forEach(function (btn) {
@@ -1391,6 +1569,7 @@
       var banner = document.getElementById('scanResultBanner');
       var titleEl = document.getElementById('scanResultTitle');
       var subEl = document.getElementById('scanResultSubtitle');
+      var catBadgeEl = document.getElementById('scanCategoryBadge');
       var metaEl = document.getElementById('scanResultMeta');
       var qtyAdjustEl = document.getElementById('scanQtyAdjust');
       var undoBtn = document.getElementById('undoCheckInBtn');
@@ -1398,6 +1577,7 @@
 
       modal.classList.remove('hidden');
       banner.className = 'result-banner show';
+      catBadgeEl.innerHTML = '';
       titleEl.textContent = '⏳ Mencari data tiket ' + code + '...';
       subEl.textContent = 'Mohon tunggu sebentar, sedang memeriksa data.';
       metaEl.innerHTML = '';
@@ -1408,13 +1588,29 @@
 
       try {
         var res = await apiCall('checkIn', { code: code, method: method });
+        if (res.ticket) {
+          var isIntTicket = res.ticket.category === 'Internal';
+          catBadgeEl.appendChild(
+            el('span', {
+              className: 'badge ' + (isIntTicket ? 'badge-internal' : 'badge-reguler'),
+              style: 'font-size: 13px; padding: 4px 12px;',
+              text: isIntTicket ? '🟡 SISWA & ORTU (INTERNAL)' : '🟢 BERBAYAR (REGULER)',
+            })
+          );
+        }
         if (res.status === 'VALID') {
           playBeep(true);
           banner.className = 'result-banner show valid';
-          titleEl.textContent = '✅ VALID';
-          subEl.textContent = '';
+          var isInternal = res.ticket.category === 'Internal';
+          titleEl.textContent = isInternal
+            ? ('✅ VALID — ' + res.ticket.checkedInQty + ' / ' + res.ticket.totalTickets + ' ORANG TUA HADIR')
+            : '✅ VALID';
+          subEl.textContent = isInternal ? res.message : '';
           state.lastCheckedInCode = res.ticket.code;
           renderResultMeta(metaEl, res.ticket, true);
+          if (isInternal && res.ticket.checkedInQty < res.ticket.totalTickets) {
+            renderQtyAdjust(qtyAdjustEl, res.ticket);
+          }
           await loadAllData(false);
         } else if (res.status === 'ALREADY_CHECKED_IN') {
           playBeep(false);
@@ -1443,18 +1639,34 @@
 
     function renderResultMeta(container, ticket, simpleMode) {
       container.innerHTML = '';
-      var items = simpleMode
-        ? [
-          ['Nama', ticket.name],
-          ['Kuota', ticket.totalTickets + ' Tiket'],
-        ]
-        : [
-          ['Nama Terdaftar', ticket.name],
-          ['Kuota', ticket.totalTickets + ' Tiket'],
+      var isInternal = ticket.category === 'Internal';
+      var items;
+      if (simpleMode) {
+        if (isInternal) {
+          var classInfo = ticket.className ? (ticket.className + (ticket.absenNo ? ' (Absen ' + ticket.absenNo + ')' : '')) : '-';
+          items = [
+            ['Nama Siswa', ticket.name],
+            ['Kelas', classInfo],
+            ['Kehadiran Orang Tua', ticket.checkedInQty + ' / ' + ticket.totalTickets + ' Hadir'],
+          ];
+        } else {
+          items = [
+            ['Nama', ticket.name],
+            ['Kuota', ticket.totalTickets + ' Tiket'],
+          ];
+        }
+      } else {
+        items = [
+          [isInternal ? 'Nama Siswa' : 'Nama Terdaftar', ticket.name],
+          ['Kuota', ticket.totalTickets + ' Orang'],
           ['Status Masuk', ticket.checkedInQty + ' / ' + ticket.totalTickets + ' Hadir'],
           ['Kode Tiket', ticket.code],
           ['Waktu Check-in', ticket.checkInTime || '-'],
         ];
+        if (isInternal && ticket.className) {
+          items.splice(1, 0, ['Kelas', ticket.className + (ticket.absenNo ? ' (Absen ' + ticket.absenNo + ')' : '')]);
+        }
+      }
       items.forEach(function (pair) {
         container.appendChild(
           el('div', { className: 'meta-item' }, [
@@ -1472,6 +1684,26 @@
         return;
       }
       container.classList.remove('hidden');
+
+      if (ticket.category === 'Internal' && ticket.totalTickets === 2) {
+        container.appendChild(el('small', { style: 'font-weight:700;color:var(--muted);', text: 'Kedua orang tua datang bersamaan?' }));
+        container.appendChild(
+          el('button', {
+            className: 'btn btn-sm' + (ticket.checkedInQty === 1 ? ' btn-primary' : ''),
+            text: '1 Orang Saja (1/2)',
+            onclick: function () { adjustCheckedInQty(ticket.code, 1); },
+          })
+        );
+        container.appendChild(
+          el('button', {
+            className: 'btn btn-sm' + (ticket.checkedInQty === 2 ? ' btn-success' : ' btn-primary'),
+            text: '👥 Masuk Berdua Sekaligus (2/2)',
+            onclick: function () { adjustCheckedInQty(ticket.code, 2); },
+          })
+        );
+        return;
+      }
+
       container.appendChild(el('small', { style: 'font-weight:700;color:var(--muted);', text: 'Sesuaikan jumlah orang yang baru masuk:' }));
 
       var maxQuick = Math.min(ticket.totalTickets, 10);
@@ -1491,8 +1723,11 @@
     async function adjustCheckedInQty(code, qty) {
       try {
         var res = await apiCall('updateCheckInQty', { code: code, qty: qty });
-        showToast('Jumlah masuk diperbarui menjadi ' + qty + ' / ' + res.ticket.totalTickets);
-        renderResultMeta(document.getElementById('scanResultMeta'), res.ticket);
+        showToast('Kehadiran diperbarui: ' + qty + ' / ' + res.ticket.totalTickets + ' Hadir');
+        if (res.ticket.category === 'Internal') {
+          document.getElementById('scanResultTitle').textContent = '✅ VALID — ' + res.ticket.checkedInQty + ' / ' + res.ticket.totalTickets + ' ORANG TUA HADIR';
+        }
+        renderResultMeta(document.getElementById('scanResultMeta'), res.ticket, true);
         renderQtyAdjust(document.getElementById('scanQtyAdjust'), res.ticket);
         await loadAllData(false);
       } catch (err) {
@@ -1631,7 +1866,8 @@
         return (
           t.code.toLowerCase().indexOf(q) !== -1 ||
           t.name.toLowerCase().indexOf(q) !== -1 ||
-          t.wa.toLowerCase().indexOf(q) !== -1
+          t.wa.toLowerCase().indexOf(q) !== -1 ||
+          (t.className && t.className.toLowerCase().indexOf(q) !== -1)
         );
       }).slice(0, 30);
 
@@ -1651,7 +1887,7 @@
 
         var badge;
         if (isFull) {
-          badge = el('span', { className: 'badge badge-hadir', text: 'Hadir (' + t.checkInTime + ')' });
+          badge = el('span', { className: 'badge badge-hadir', text: 'Hadir (' + t.checkedInQty + '/' + t.totalTickets + ')' });
         } else if (isPartial) {
           badge = el('span', { className: 'badge badge-pending', text: 'Sebagian (' + t.checkedInQty + '/' + t.totalTickets + ')' });
         } else {
@@ -1668,17 +1904,34 @@
         } else if (isPaid) {
           actionNode = el('button', {
             className: 'btn btn-sm btn-success',
-            text: isPartial ? 'Check-in Sisa' : 'Check-in',
+            text: isPartial ? 'Check-in +1' : 'Check-in',
             onclick: function () { executeCheckIn(t.code, 'Manual Cari'); },
           });
         } else {
           actionNode = el('span', { className: 'badge badge-ditolak', text: t.paymentStatus });
         }
 
+        var nameCell = el('td');
+        nameCell.appendChild(document.createTextNode(t.name));
+        nameCell.appendChild(document.createElement('br'));
+        if (t.category === 'Internal') {
+          nameCell.appendChild(el('span', {
+            className: 'badge badge-internal',
+            style: 'font-size: 11px; margin-top: 2px;',
+            text: 'Siswa & Ortu (Internal) • ' + (t.className || '-') + (t.absenNo ? ' #' + padTwoDigits(t.absenNo) : ''),
+          }));
+        } else {
+          nameCell.appendChild(el('span', {
+            className: 'badge badge-reguler',
+            style: 'font-size: 11px; margin-top: 2px;',
+            text: 'Berbayar (Reguler)',
+          }));
+        }
+
         tbody.appendChild(
           el('tr', null, [
             el('td', null, [el('strong', { text: t.code })]),
-            el('td', { text: t.name }),
+            nameCell,
             el('td', { text: t.checkedInQty + ' / ' + t.totalTickets + ' org' }),
             el('td', { text: t.wa || '-' }),
             el('td', null, [badge]),
@@ -1693,6 +1946,177 @@
       await apiCall('undoCheckIn', { code: code });
       showToast('Status check-in direset');
       await loadAllData(false);
+    }
+
+    function setVerifyMode(mode) {
+      state.verifyMode = mode;
+      document.querySelectorAll('#verifyModePills .pill').forEach(function (pill) {
+        pill.classList.toggle('active', pill.dataset.mode === mode);
+      });
+      document.getElementById('verifyUmumCard').classList.toggle('hidden', mode !== 'umum');
+      document.getElementById('verifyInternalCard').classList.toggle('hidden', mode !== 'internal');
+    }
+
+    function padTwoDigits(val) {
+      var n = parseInt(String(val || '').replace(/\D/g, ''), 10);
+      if (!n || n < 0) return '00';
+      return n < 10 ? '0' + n : String(n);
+    }
+
+    function renderStudents() {
+      var tbody = document.getElementById('studentsBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      var classFilter = (document.getElementById('studentClassFilter').value || 'all');
+      var q = (document.getElementById('studentSearchInput').value || '').trim().toLowerCase();
+
+      var internalTicketByRow = {};
+      state.tickets.forEach(function (t) {
+        if (t.category === 'Internal') internalTicketByRow[t.sourceRow] = t;
+      });
+
+      var filtered = state.students.filter(function (s) {
+        if (classFilter !== 'all' && s.className !== classFilter) return false;
+        if (!q) return true;
+        return (
+          s.name.toLowerCase().indexOf(q) !== -1 ||
+          s.className.toLowerCase().indexOf(q) !== -1 ||
+          String(s.absenNo).indexOf(q) !== -1 ||
+          (s.ticketCode && s.ticketCode.toLowerCase().indexOf(q) !== -1)
+        );
+      }).sort(function (a, b) {
+        if (a.className !== b.className) return a.className.localeCompare(b.className);
+        var na = parseInt(a.absenNo, 10) || 0;
+        var nb = parseInt(b.absenNo, 10) || 0;
+        if (na !== nb) return na - nb;
+        return a.name.localeCompare(b.name);
+      });
+
+      if (filtered.length === 0) {
+        tbody.appendChild(
+          el('tr', null, [
+            el('td', { colspan: '8', style: 'text-align:center;color:var(--muted);', text: 'Belum ada data di sheet Data_Siswa. Isi sheet Data_Siswa di Google Sheets lalu klik Generate Kode Siswa.' }),
+          ])
+        );
+        return;
+      }
+
+      filtered.forEach(function (s) {
+        var ticket = internalTicketByRow[s.rowNumber];
+        var code = (ticket && ticket.code) || s.ticketCode || '';
+        var driveUrl = (ticket && ticket.driveUrl) || s.driveUrl || '';
+
+        var driveNode = driveUrl
+          ? el('a', { className: 'btn btn-sm', href: driveUrl, target: '_blank', rel: 'noopener', text: '🔗 Drive' })
+          : el('span', { style: 'color:var(--muted);', text: '-' });
+
+        var actionCell = el('td');
+        if (ticket) {
+          actionCell.appendChild(
+            el('button', {
+              className: 'btn btn-sm btn-primary',
+              text: '🎟️ E-Ticket',
+              onclick: function () { openTicketModalForTicket(ticket); },
+            })
+          );
+        } else {
+          actionCell.appendChild(el('span', { className: 'badge badge-pending', text: 'Belum Generate' }));
+        }
+
+        tbody.appendChild(
+          el('tr', null, [
+            el('td', null, [el('strong', { text: padTwoDigits(s.absenNo) })]),
+            el('td', { text: s.className }),
+            el('td', { text: s.name }),
+            el('td', { text: s.waNormalized || s.waRaw || '-' }),
+            el('td', { text: s.quota + ' org' }),
+            el('td', null, [el('strong', { text: code || '-' })]),
+            el('td', null, [driveNode]),
+            actionCell,
+          ])
+        );
+      });
+    }
+
+    async function handleGenerateStudentCodes() {
+      var btn = document.getElementById('btnGenStudentCodes');
+      btn.disabled = true;
+      btn.textContent = '⏳ Memproses...';
+      try {
+        var res = await apiCall('generateStudentTickets', {});
+        await loadAllData(false);
+        showToast('Selesai! ' + (res.createdCount || 0) + ' kode siswa baru dibuat (' + (res.totalStudents || 0) + ' total siswa).');
+      } catch (err) {
+        showToast('Gagal: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '⚡ Generate Kode Siswa';
+      }
+    }
+
+    async function handleBatchUploadStudentTickets() {
+      var btn = document.getElementById('btnBatchDriveStudents');
+      var statusBar = document.getElementById('batchDriveStatus');
+      var classFilter = (document.getElementById('studentClassFilter').value || 'all');
+
+      btn.disabled = true;
+      statusBar.classList.remove('hidden');
+      statusBar.textContent = '⏳ Menyiapkan kode siswa & asset E-Ticket...';
+
+      try {
+        await apiCall('generateStudentTickets', {});
+        await loadAllData(false);
+
+        if (typeof qrcode === 'undefined') {
+          await loadExternalScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js').catch(function () { });
+        }
+        var assets = await Promise.all([loadTicketLogoImage(), loadTicketBgImage()]);
+        var logoImg = assets[0];
+        var bgImg = assets[1];
+
+        var targets = state.tickets.filter(function (t) {
+          if (t.category !== 'Internal') return false;
+          if (classFilter !== 'all' && t.className !== classFilter) return false;
+          return !t.driveUrl;
+        }).sort(function (a, b) {
+          if ((a.className || '') !== (b.className || '')) return (a.className || '').localeCompare(b.className || '');
+          var na = parseInt(a.absenNo, 10) || 0;
+          var nb = parseInt(b.absenNo, 10) || 0;
+          return na - nb;
+        });
+
+        if (targets.length === 0) {
+          statusBar.textContent = '✓ Semua E-Ticket siswa pada pilihan kelas ini sudah tersimpan di Google Drive.';
+          showToast('Semua E-Ticket siswa sudah tersimpan di Drive');
+          return;
+        }
+
+        var canvas = document.createElement('canvas');
+        canvas.width = 720;
+        canvas.height = 880;
+
+        for (var i = 0; i < targets.length; i++) {
+          var t = targets[i];
+          statusBar.textContent = '⏳ Menyimpan ke Drive (' + (i + 1) + '/' + targets.length + '): ' + (t.className || '-') + ' • ' + padTwoDigits(t.absenNo) + '_' + t.name + '...';
+          drawTicketOnCanvas(canvas, t, state.settings, logoImg, bgImg);
+          var imageBase64 = canvas.toDataURL('image/png');
+          await apiCall('saveTicketImage', {
+            code: t.code,
+            imageBase64: imageBase64,
+            fileName: formatTicketFileName(t),
+          });
+        }
+
+        await loadAllData(false);
+        statusBar.textContent = '✅ Selesai! ' + targets.length + ' E-Ticket siswa berhasil disimpan ke folder Google Drive per kelas.';
+        showToast(targets.length + ' E-Ticket siswa tersimpan ke Drive!');
+      } catch (err) {
+        statusBar.textContent = '❌ Gagal proses batch: ' + err.message;
+        showToast('Gagal: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function setRegFilter(filter) {
@@ -1729,7 +2153,6 @@
       }
 
       filtered.forEach(function (r) {
-        var rowTickets = state.tickets.filter(function (t) { return Number(t.sourceRow) === Number(r.rowNumber); });
         var statusCls = r.status === 'Lunas' ? 'badge-lunas' : r.status === 'Ditolak' ? 'badge-ditolak' : 'badge-pending';
 
         var paymentNode;
@@ -1832,12 +2255,20 @@
 
     async function openTicketModal(rowNumber) {
       var reg = state.registrations.find(function (r) { return Number(r.rowNumber) === Number(rowNumber); });
-      var tickets = state.tickets.filter(function (t) { return Number(t.sourceRow) === Number(rowNumber); });
+      var ticket = state.tickets.find(function (t) { return t.category !== 'Internal' && Number(t.sourceRow) === Number(rowNumber); });
 
-      if (!reg || tickets.length === 0) {
+      if (!reg || !ticket) {
         showToast('Tiket belum dibuat untuk baris ini.');
         return;
       }
+      if (/^https?:\/\//i.test(ticket.name) && reg.name && !/^https?:\/\//i.test(reg.name)) {
+        ticket.name = reg.name;
+      }
+      await openTicketModalForTicket(ticket);
+    }
+
+    async function openTicketModalForTicket(ticket) {
+      if (!ticket) return;
 
       if (typeof qrcode === 'undefined') {
         await loadExternalScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js').catch(function () { });
@@ -1846,65 +2277,66 @@
       var logoImg = assets[0];
       var bgImg = assets[1];
 
-      document.getElementById('modalBuyerName').textContent = 'E-Ticket: ' + reg.name;
-      document.getElementById('modalBuyerInfo').textContent = 'Jumlah: ' + tickets[0].totalTickets + ' Tiket • WA: ' + (reg.waNormalized || '-');
+      var isInternal = ticket.category === 'Internal';
+      document.getElementById('modalBuyerName').textContent = (isInternal ? 'Undangan Siswa: ' : 'E-Ticket: ') + ticket.name;
+      document.getElementById('modalBuyerInfo').textContent = isInternal
+        ? ('Kelas ' + (ticket.className || '-') + ' (Absen ' + padTwoDigits(ticket.absenNo) + ') • Kuota: ' + ticket.totalTickets + ' Orang Tua • WA: ' + (ticket.wa || '-'))
+        : ('Jumlah: ' + ticket.totalTickets + ' Tiket • WA: ' + (ticket.wa || '-'));
 
       var container = document.getElementById('ticketCardsContainer');
       container.innerHTML = '';
 
-      tickets.forEach(function (ticket) {
-        if (/^https?:\/\//i.test(ticket.name) && reg.name && !/^https?:\/\//i.test(reg.name)) {
-          ticket.name = reg.name;
-        }
-        var box = el('div', { className: 'ticket-preview-box' });
+      var box = el('div', { className: 'ticket-preview-box' });
 
-        var canvas = document.createElement('canvas');
-        canvas.width = 720;
-        canvas.height = 880;
-        drawTicketOnCanvas(canvas, ticket, state.settings, logoImg, bgImg);
+      var canvas = document.createElement('canvas');
+      canvas.width = 720;
+      canvas.height = 880;
+      drawTicketOnCanvas(canvas, ticket, state.settings, logoImg, bgImg);
 
-        var sentBadge = el('div', { style: 'margin-top:8px;' }, [
-          ticket.waSentStatus === 'Sudah Dikirim'
-            ? el('span', { className: 'badge badge-lunas', text: '✓ Sudah Dikirim WA' })
-            : el('span', { className: 'badge badge-neutral', text: 'Belum Dikirim WA' }),
-        ]);
+      var sentBadge = el('div', { style: 'margin-top:8px;' }, [
+        ticket.waSentStatus === 'Sudah Dikirim'
+          ? el('span', { className: 'badge badge-lunas', text: '✓ Sudah Dikirim WA' })
+          : el('span', { className: 'badge badge-neutral', text: 'Belum Dikirim WA' }),
+      ]);
 
-        var waBtn = el('button', {
-          className: 'btn btn-sm btn-success',
-          text: ticket.driveUrl ? '💬 Buka Chat WA' : '⏳ Menyiapkan Link...',
-          onclick: function () { openWhatsAppForTicket(ticket, sentBadge); },
-        });
-        if (!ticket.driveUrl) waBtn.disabled = true;
-
-        var actions = el('div', { className: 'ticket-actions' }, [
-          el('button', {
-            className: 'btn btn-sm btn-primary',
-            text: '📋 Copy Gambar',
-            onclick: function () { copyCanvasToClipboard(canvas); },
-          }),
-          el('button', {
-            className: 'btn btn-sm',
-            text: '⬇️ Download PNG',
-            onclick: function () { downloadCanvasPng(canvas, ticket); },
-          }),
-          waBtn,
-        ]);
-
-        box.appendChild(canvas);
-        box.appendChild(sentBadge);
-        box.appendChild(actions);
-        container.appendChild(box);
-
-        if (!ticket.driveUrl) {
-          uploadTicketToDrive(canvas, ticket, waBtn);
-        }
+      var waBtn = el('button', {
+        className: 'btn btn-sm btn-success',
+        text: ticket.driveUrl ? '💬 Buka Chat WA' : '⏳ Menyiapkan Link...',
+        onclick: function () { openWhatsAppForTicket(ticket, sentBadge); },
       });
+      if (!ticket.driveUrl) waBtn.disabled = true;
+
+      var actions = el('div', { className: 'ticket-actions' }, [
+        el('button', {
+          className: 'btn btn-sm btn-primary',
+          text: '📋 Copy Gambar',
+          onclick: function () { copyCanvasToClipboard(canvas); },
+        }),
+        el('button', {
+          className: 'btn btn-sm',
+          text: '⬇️ Download PNG',
+          onclick: function () { downloadCanvasPng(canvas, ticket); },
+        }),
+        waBtn,
+      ]);
+
+      box.appendChild(canvas);
+      box.appendChild(sentBadge);
+      box.appendChild(actions);
+      container.appendChild(box);
+
+      if (!ticket.driveUrl) {
+        uploadTicketToDrive(canvas, ticket, waBtn);
+      }
 
       document.getElementById('ticketModal').classList.remove('hidden');
     }
 
     function formatTicketFileName(ticket) {
       var cleanName = String(ticket.name || 'Peserta').trim().replace(/[\\/:*?"<>|]/g, '') || 'Peserta';
+      if (ticket.category === 'Internal') {
+        return padTwoDigits(ticket.absenNo || ticket.sourceRow) + '_' + cleanName + '.png';
+      }
       return cleanName + '_' + (ticket.totalTickets || 1) + '.png';
     }
 
@@ -1996,34 +2428,38 @@
       ctx.stroke();
       ctx.restore();
 
-      // ctx.fillStyle = '#6b7280';
-      // ctx.font = 'bold 16px sans-serif';
-      // ctx.fillText('NAMA PEMESAN / PESERTA', W / 2, 280);
+      var isInternal = ticket.category === 'Internal';
+      if (isInternal) {
+        ctx.fillStyle = '#92400e';
+        ctx.font = 'bold 16px sans-serif';
+        var classLabel = 'UNDANGAN ORANG TUA' + (ticket.className ? ' • KELAS ' + ticket.className.toUpperCase() : '') + (ticket.absenNo ? ' • ABSEN ' + padTwoDigits(ticket.absenNo) : '');
+        ctx.fillText(truncateText(classLabel, 46), W / 2, 282);
+      }
 
       ctx.fillStyle = '#1f140b';
       ctx.font = 'bold 34px sans-serif';
-      ctx.fillText(truncateText(ticket.name, 26), W / 2, 326);
+      ctx.fillText(truncateText(ticket.name, 26), W / 2, isInternal ? 328 : 326);
 
       ctx.fillStyle = '#fef3c7';
-      roundRect(ctx, W / 2 - 135, 344, 270, 40, 20);
+      roundRect(ctx, W / 2 - 150, 344, 300, 40, 20);
       ctx.fill();
       ctx.fillStyle = '#92400e';
       ctx.font = 'bold 20px sans-serif';
-      ctx.fillText(ticket.totalTickets + ' TIKET / ORANG', W / 2, 371);
+      ctx.fillText(isInternal ? ('KUOTA: ' + ticket.totalTickets + ' ORANG TUA') : (ticket.totalTickets + ' TIKET / ORANG'), W / 2, 371);
 
       if (typeof qrcode !== 'undefined') {
         var qr = qrcode(0, 'M');
         qr.addData(ticket.code);
         qr.make();
         var count = qr.getModuleCount();
-        var qrSize = 290;
+        var qrSize = 276;
         var cellSize = Math.floor(qrSize / count);
         var actualSize = cellSize * count;
         var startX = Math.floor((W - actualSize) / 2);
-        var startY = 408;
+        var startY = 398;
 
         ctx.fillStyle = '#ffffff';
-        ctx.fillRect(startX - 18, startY - 18, actualSize + 36, actualSize + 36);
+        ctx.fillRect(startX - 16, startY - 16, actualSize + 32, actualSize + 32);
 
         ctx.fillStyle = '#000000';
         for (var r = 0; r < count; r++) {
@@ -2036,12 +2472,25 @@
       }
 
       ctx.fillStyle = '#111827';
-      ctx.font = 'bold 32px monospace';
-      ctx.fillText(ticket.code, W / 2, 756);
+      ctx.font = 'bold 30px monospace';
+      ctx.fillText(ticket.code, W / 2, 724);
+
+      // Badge kategori di bawah kode unik: Kuning (Internal) / Hijau (Reguler)
+      ctx.save();
+      ctx.fillStyle = isInternal ? '#fef08a' : '#dcfce7';
+      ctx.strokeStyle = isInternal ? '#ca8a04' : '#16a34a';
+      ctx.lineWidth = 2;
+      roundRect(ctx, W / 2 - 175, 742, 350, 38, 19);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = isInternal ? '#713f12' : '#14532d';
+      ctx.font = 'bold 17px sans-serif';
+      ctx.fillText(isInternal ? 'SISWA & ORTU (INTERNAL)' : 'BERBAYAR (REGULER)', W / 2, 767);
+      ctx.restore();
 
       ctx.fillStyle = '#6b7280';
-      ctx.font = '17px sans-serif';
-      ctx.fillText('Tunjukkan QR Code ini saat check-in di venue', W / 2, 804);
+      ctx.font = '16px sans-serif';
+      ctx.fillText('Tunjukkan QR Code ini saat check-in di venue', W / 2, 814);
     }
 
     function roundRect(ctx, x, y, w, h, r) {
@@ -2080,15 +2529,28 @@
       var eventName = state.settings.eventName || 'ATMAPRABA';
       var hour = new Date().getHours();
       var salam = hour < 11 ? 'Pagi' : hour < 15 ? 'Siang' : hour < 18 ? 'Sore' : 'Malam';
-      var msg =
-        'Selamat ' + salam + ' Bapak/Ibu/Sdr ' + ticket.name + ',\n\n' +
-        'Pembayaran untuk *' + eventName + '* Petra 3 Christian Senior High School sudah terverifikasi.\n\n' +
-        'Berikut detail tiket Bapak/Ibu/Sdr:\n' +
-        '• Jumlah Tiket: ' + ticket.totalTickets + '\n' +
-        '• Kode Tiket: *' + ticket.code + '*\n' +
-        '• Barcode: ' + (ticket.driveUrl || '-') + '\n\n' +
-        'Silakan tunjukkan gambar E-Ticket terlampir (QR Code) saat scan kehadiran di venue. Sampai jumpa!\n' +
-        'Tuhan Memberkati';
+      var isInternal = ticket.category === 'Internal';
+      var msg;
+      if (isInternal) {
+        msg =
+          'Selamat ' + salam + ' Bapak/Ibu Orang Tua dari *' + ticket.name + '* (Kelas ' + (ticket.className || '-') + '),\n\n' +
+          'Berikut undangan orang tua untuk acara *' + eventName + '* Petra 3 Christian Senior High School:\n' +
+          '• Kuota Undangan: ' + ticket.totalTickets + ' Orang Tua\n' +
+          '• Kode Tiket: *' + ticket.code + '*\n' +
+          '• Barcode: ' + (ticket.driveUrl || '-') + '\n\n' +
+          'Silakan tunjukkan gambar E-Ticket terlampir (QR Code) saat scan kehadiran di venue. Sampai jumpa!\n' +
+          'Tuhan Memberkati';
+      } else {
+        msg =
+          'Selamat ' + salam + ' Bapak/Ibu/Sdr ' + ticket.name + ',\n\n' +
+          'Pembayaran untuk *' + eventName + '* Petra 3 Christian Senior High School sudah terverifikasi.\n\n' +
+          'Berikut detail tiket Bapak/Ibu/Sdr:\n' +
+          '• Jumlah Tiket: ' + ticket.totalTickets + '\n' +
+          '• Kode Tiket: *' + ticket.code + '*\n' +
+          '• Barcode: ' + (ticket.driveUrl || '-') + '\n\n' +
+          'Silakan tunjukkan gambar E-Ticket terlampir (QR Code) saat scan kehadiran di venue. Sampai jumpa!\n' +
+          'Tuhan Memberkati';
+      }
 
       var url = 'https://wa.me/' + encodeURIComponent(ticket.wa) + '?text=' + encodeURIComponent(msg);
       window.open(url, '_blank', 'noopener');
@@ -2102,11 +2564,42 @@
       } catch (_) { }
     }
 
+    function setRecapCategory(cat) {
+      state.recapCategory = cat;
+      document.querySelectorAll('#recapCategoryPills .pill').forEach(function (pill) {
+        pill.classList.toggle('active', pill.dataset.cat === cat);
+      });
+      var clsSel = document.getElementById('recapClassFilter');
+      if (clsSel) {
+        clsSel.classList.toggle('hidden', cat === 'Umum');
+        if (cat === 'Umum') clsSel.value = 'all';
+      }
+      renderRecap();
+    }
+
+    function getRecapBaseTickets() {
+      var clsSel = document.getElementById('recapClassFilter');
+      var clsFilter = clsSel ? clsSel.value : 'all';
+      return state.tickets.filter(function (t) {
+        if (t.paymentStatus !== 'Lunas') return false;
+        if (state.recapCategory !== 'all' && t.category !== state.recapCategory) return false;
+        if (clsFilter !== 'all' && t.className !== clsFilter) return false;
+        return true;
+      });
+    }
+
+    function renderRecap() {
+      renderStats();
+      renderRecapTable();
+    }
+
     function renderStats() {
-      var paid = state.tickets.filter(function (t) { return t.paymentStatus === 'Lunas'; });
-      var totalPeople = paid.reduce(function (acc, t) { return acc + (t.totalTickets || 1); }, 0);
-      var checkedInPeople = paid.reduce(function (acc, t) { return acc + (t.checkedInQty || 0); }, 0);
-      document.getElementById('statRegistrations').textContent = state.registrations.length;
+      var list = getRecapBaseTickets();
+      var totalPeople = list.reduce(function (acc, t) { return acc + (t.totalTickets || 1); }, 0);
+      var checkedInPeople = list.reduce(function (acc, t) { return acc + (t.checkedInQty || 0); }, 0);
+      document.getElementById('statLabelCount').textContent = state.recapCategory === 'Internal' ? 'Total Undangan Siswa' : 'Total Tiket Aktif';
+      document.getElementById('statLabelQuota').textContent = state.recapCategory === 'Internal' ? 'Total Kuota Orang Tua' : 'Total Kuota Orang';
+      document.getElementById('statRegistrations').textContent = list.length;
       document.getElementById('statPaidTickets').textContent = totalPeople;
       document.getElementById('statCheckedIn').textContent = checkedInPeople;
       document.getElementById('statNotCheckedIn').textContent = Math.max(0, totalPeople - checkedInPeople);
@@ -2125,23 +2618,27 @@
       var tbody = document.getElementById('recapBody');
       tbody.innerHTML = '';
 
-      var filtered = state.tickets.filter(function (t) {
+      var base = getRecapBaseTickets();
+      var filtered = base.filter(function (t) {
         var isFull = t.checkedInQty >= t.totalTickets;
+        var isPartial = t.checkedInQty > 0 && t.checkedInQty < t.totalTickets;
         if (state.recapFilter === 'Hadir' && t.checkedInQty === 0) return false;
+        if (state.recapFilter === 'Sebagian' && !isPartial) return false;
         if (state.recapFilter === 'Belum Hadir' && isFull) return false;
         if (state.recapFilter === 'Belum Dikirim' && t.waSentStatus === 'Sudah Dikirim') return false;
         if (!q) return true;
         return (
           t.code.toLowerCase().indexOf(q) !== -1 ||
           t.name.toLowerCase().indexOf(q) !== -1 ||
-          t.wa.toLowerCase().indexOf(q) !== -1
+          t.wa.toLowerCase().indexOf(q) !== -1 ||
+          (t.className && t.className.toLowerCase().indexOf(q) !== -1)
         );
       });
 
       if (filtered.length === 0) {
         tbody.appendChild(
           el('tr', null, [
-            el('td', { colspan: '9', style: 'text-align:center;color:var(--muted);', text: 'Tidak ada data tiket.' }),
+            el('td', { colspan: '10', style: 'text-align:center;color:var(--muted);', text: 'Tidak ada data tiket.' }),
           ])
         );
         return;
@@ -2152,11 +2649,18 @@
           ? el('a', { className: 'btn btn-sm', href: t.driveUrl, target: '_blank', rel: 'noopener', text: '🔗 Drive' })
           : el('span', { style: 'color:var(--muted);', text: '-' });
 
+        var catText = t.category === 'Internal'
+          ? ('Siswa & Ortu • ' + (t.className || '-') + (t.absenNo ? ' #' + padTwoDigits(t.absenNo) : ''))
+          : 'Berbayar (Reguler)';
+
+        var statusBadgeCls = t.checkedInQty >= t.totalTickets ? 'badge-hadir' : 'badge-pending';
+
         tbody.appendChild(
           el('tr', null, [
             el('td', null, [el('strong', { text: t.code })]),
+            el('td', null, [el('span', { className: 'badge ' + (t.category === 'Internal' ? 'badge-internal' : 'badge-reguler'), text: catText })]),
             el('td', { text: t.name }),
-            el('td', { text: t.totalTickets + ' tiket' }),
+            el('td', { text: t.totalTickets + ' org' }),
             el('td', { text: t.checkedInQty + ' / ' + t.totalTickets }),
             el('td', { text: t.wa || '-' }),
             el('td', null, [driveCell]),
@@ -2168,7 +2672,7 @@
             ]),
             el('td', null, [
               el('span', {
-                className: 'badge ' + (t.checkedInQty > 0 ? 'badge-hadir' : 'badge-pending'),
+                className: 'badge ' + statusBadgeCls,
                 text: t.checkInStatus,
               }),
             ]),
@@ -2179,9 +2683,9 @@
     }
 
     function exportRecapCsv() {
-      var headers = ['Kode Tiket', 'Nama Peserta', 'Jumlah Beli', 'Jumlah Hadir', 'No WhatsApp', 'Status Bayar', 'Kirim WA', 'Status Check-in', 'Waktu Check-in', 'Link E-Ticket'];
-      var rows = state.tickets.map(function (t) {
-        return [t.code, t.name, t.totalTickets, t.checkedInQty, t.wa, t.paymentStatus, t.waSentStatus, t.checkInStatus, t.checkInTime, t.driveUrl];
+      var headers = ['Kode Tiket', 'Kategori', 'Kelas', 'No Absen', 'Nama', 'Kuota', 'Jumlah Hadir', 'No WhatsApp', 'Status Bayar', 'Kirim WA', 'Status Check-in', 'Waktu Check-in', 'Link E-Ticket'];
+      var rows = getRecapBaseTickets().map(function (t) {
+        return [t.code, t.category, t.className, t.absenNo, t.name, t.totalTickets, t.checkedInQty, t.wa, t.paymentStatus, t.waSentStatus, t.checkInStatus, t.checkInTime, t.driveUrl];
       });
       var csv = [headers].concat(rows).map(function (r) {
         return r.map(function (c) {
@@ -2192,6 +2696,158 @@
       var link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
       link.download = 'rekap_kehadiran_atmapraba.csv';
+      link.click();
+    }
+
+    function getInternalTicketsSorted() {
+      return state.tickets.filter(function (t) {
+        return t.category === 'Internal';
+      }).sort(function (a, b) {
+        if ((a.className || '') !== (b.className || '')) return (a.className || '').localeCompare(b.className || '');
+        var na = parseInt(a.absenNo, 10) || 0;
+        var nb = parseInt(b.absenNo, 10) || 0;
+        if (na !== nb) return na - nb;
+        return (a.name || '').localeCompare(b.name || '');
+      });
+    }
+
+    function setStudentRecapFilter(filter) {
+      state.studentRecapFilter = filter;
+      document.querySelectorAll('#srFilterPills .pill').forEach(function (pill) {
+        pill.classList.toggle('active', pill.dataset.filter === filter);
+      });
+      renderStudentRecapTable();
+    }
+
+    function renderStudentRecap() {
+      var srClassSel = document.getElementById('srClassFilter');
+      var clsFilter = srClassSel ? srClassSel.value : 'all';
+      var allInternal = getInternalTicketsSorted();
+      var scoped = allInternal.filter(function (t) {
+        return clsFilter === 'all' || t.className === clsFilter;
+      });
+
+      var totalQuota = scoped.reduce(function (acc, t) { return acc + (t.totalTickets || 2); }, 0);
+      var totalHadir = scoped.reduce(function (acc, t) { return acc + (t.checkedInQty || 0); }, 0);
+
+      document.getElementById('srStatStudents').textContent = scoped.length;
+      document.getElementById('srStatQuota').textContent = totalQuota;
+      document.getElementById('srStatCheckedIn').textContent = totalHadir;
+      document.getElementById('srStatNotCheckedIn').textContent = Math.max(0, totalQuota - totalHadir);
+
+      // Ringkasan per kelas (dari seluruh data siswa)
+      var summaryBody = document.getElementById('srClassSummaryBody');
+      summaryBody.innerHTML = '';
+      var byClass = {};
+      allInternal.forEach(function (t) {
+        var cls = t.className || 'Umum';
+        if (!byClass[cls]) {
+          byClass[cls] = { count: 0, full: 0, partial: 0, none: 0, hadirOrtu: 0, quotaOrtu: 0 };
+        }
+        var g = byClass[cls];
+        g.count++;
+        g.quotaOrtu += (t.totalTickets || 2);
+        g.hadirOrtu += (t.checkedInQty || 0);
+        if (t.checkedInQty >= t.totalTickets) g.full++;
+        else if (t.checkedInQty > 0) g.partial++;
+        else g.none++;
+      });
+
+      var classNames = Object.keys(byClass).sort();
+      if (classNames.length === 0) {
+        summaryBody.appendChild(
+          el('tr', null, [
+            el('td', { colspan: '6', style: 'text-align:center;color:var(--muted);', text: 'Belum ada data undangan siswa. Isi sheet Data_Siswa lalu klik Generate Kode Siswa.' }),
+          ])
+        );
+      } else {
+        classNames.forEach(function (cls) {
+          var g = byClass[cls];
+          summaryBody.appendChild(
+            el('tr', null, [
+              el('td', null, [el('strong', { text: cls })]),
+              el('td', { text: g.count + ' siswa' }),
+              el('td', null, [el('span', { className: 'badge badge-hadir', text: String(g.full) })]),
+              el('td', null, [el('span', { className: 'badge badge-pending', text: String(g.partial) })]),
+              el('td', null, [el('span', { className: 'badge badge-neutral', text: String(g.none) })]),
+              el('td', null, [el('strong', { text: g.hadirOrtu + ' / ' + g.quotaOrtu + ' org' })]),
+            ])
+          );
+        });
+      }
+
+      renderStudentRecapTable();
+    }
+
+    function renderStudentRecapTable() {
+      var srClassSel = document.getElementById('srClassFilter');
+      var clsFilter = srClassSel ? srClassSel.value : 'all';
+      var q = (document.getElementById('srSearchInput').value || '').trim().toLowerCase();
+      var tbody = document.getElementById('srDetailBody');
+      tbody.innerHTML = '';
+
+      var filtered = getInternalTicketsSorted().filter(function (t) {
+        if (clsFilter !== 'all' && t.className !== clsFilter) return false;
+        var isFull = t.checkedInQty >= t.totalTickets;
+        var isPartial = t.checkedInQty > 0 && t.checkedInQty < t.totalTickets;
+        var isNone = t.checkedInQty === 0;
+        if (state.studentRecapFilter === 'Hadir' && !isFull) return false;
+        if (state.studentRecapFilter === 'Sebagian' && !isPartial) return false;
+        if (state.studentRecapFilter === 'Belum Hadir' && !isNone) return false;
+        if (!q) return true;
+        return (
+          t.name.toLowerCase().indexOf(q) !== -1 ||
+          t.code.toLowerCase().indexOf(q) !== -1 ||
+          (t.className && t.className.toLowerCase().indexOf(q) !== -1) ||
+          String(t.absenNo).indexOf(q) !== -1
+        );
+      });
+
+      if (filtered.length === 0) {
+        tbody.appendChild(
+          el('tr', null, [
+            el('td', { colspan: '7', style: 'text-align:center;color:var(--muted);', text: 'Tidak ada data siswa yang cocok.' }),
+          ])
+        );
+        return;
+      }
+
+      filtered.forEach(function (t) {
+        var isFull = t.checkedInQty >= t.totalTickets;
+        var isPartial = t.checkedInQty > 0 && t.checkedInQty < t.totalTickets;
+        var badgeCls = isFull ? 'badge-hadir' : isPartial ? 'badge-internal' : 'badge-pending';
+        tbody.appendChild(
+          el('tr', null, [
+            el('td', null, [el('strong', { text: padTwoDigits(t.absenNo) })]),
+            el('td', { text: t.className || '-' }),
+            el('td', { text: t.name }),
+            el('td', null, [el('strong', { text: t.code })]),
+            el('td', { text: t.checkedInQty + ' / ' + t.totalTickets + ' org' }),
+            el('td', null, [el('span', { className: 'badge ' + badgeCls, text: t.checkInStatus })]),
+            el('td', null, [el('small', { text: t.checkInTime || '-' })]),
+          ])
+        );
+      });
+    }
+
+    function exportStudentRecapCsv() {
+      var srClassSel = document.getElementById('srClassFilter');
+      var clsFilter = srClassSel ? srClassSel.value : 'all';
+      var headers = ['No Absen', 'Kelas', 'Nama Siswa', 'Kode Tiket', 'Kuota Ortu', 'Ortu Hadir', 'Status Kehadiran', 'Waktu Check-in'];
+      var rows = getInternalTicketsSorted()
+        .filter(function (t) { return clsFilter === 'all' || t.className === clsFilter; })
+        .map(function (t) {
+          return [padTwoDigits(t.absenNo), t.className, t.name, t.code, t.totalTickets, t.checkedInQty, t.checkInStatus, t.checkInTime];
+        });
+      var csv = [headers].concat(rows).map(function (r) {
+        return r.map(function (c) {
+          return '"' + String(c || '').replace(/"/g, '""') + '"';
+        }).join(',');
+      }).join('\n');
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      var link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'rekap_kehadiran_siswa_atmapraba.csv';
       link.click();
     }
 
