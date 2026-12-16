@@ -1986,9 +1986,9 @@
       ctx.stroke();
       ctx.restore();
 
-      ctx.fillStyle = '#6b7280';
-      ctx.font = 'bold 16px sans-serif';
-      ctx.fillText('NAMA PEMESAN / PESERTA', W / 2, 280);
+      // ctx.fillStyle = '#6b7280';
+      // ctx.font = 'bold 16px sans-serif';
+      // ctx.fillText('NAMA PEMESAN / PESERTA', W / 2, 280);
 
       ctx.fillStyle = '#1f140b';
       ctx.font = 'bold 34px sans-serif';
@@ -1999,7 +1999,7 @@
       ctx.fill();
       ctx.fillStyle = '#92400e';
       ctx.font = 'bold 20px sans-serif';
-      ctx.fillText('JUMLAH: ' + ticket.totalTickets + ' TIKET / ORANG', W / 2, 371);
+      ctx.fillText(ticket.totalTickets + ' TIKET / ORANG', W / 2, 371);
 
       if (typeof qrcode !== 'undefined') {
         var qr = qrcode(0, 'M');
