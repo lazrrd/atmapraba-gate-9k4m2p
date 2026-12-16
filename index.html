@@ -778,7 +778,7 @@
         </div>
         <div id="cameraNotice" class="alert-bar alert-info hidden" style="margin-top: 12px; margin-bottom: 0;"></div>
 
-        <div id="manualTableWrap" class="table-wrap hidden" style="margin-top: 16px;">
+        <div id="manualTableWrap" class="table-wrap" style="margin-top: 16px;">
           <table>
             <thead>
               <tr>
@@ -1507,11 +1507,7 @@
       var formEl = document.getElementById('scannerForm');
       var tableEl = document.getElementById('manualTableWrap');
       if (formEl) formEl.classList.toggle('hidden', !!active);
-      if (active) {
-        if (tableEl) tableEl.classList.add('hidden');
-      } else {
-        renderManualSearch();
-      }
+      if (tableEl) tableEl.classList.toggle('hidden', !!active);
     }
 
     async function stopCameraScanner() {
@@ -1613,17 +1609,13 @@
 
     function renderManualSearch() {
       var inputEl = document.getElementById('scannerInput');
-      var tableWrap = document.getElementById('manualTableWrap');
       var q = (inputEl ? inputEl.value : '').trim().toLowerCase();
       var tbody = document.getElementById('manualSearchBody');
       tbody.innerHTML = '';
 
-      if (!q || state.cameraActive) {
-        if (tableWrap) tableWrap.classList.add('hidden');
+      if (!q) {
         return;
       }
-
-      if (tableWrap) tableWrap.classList.remove('hidden');
 
       var list = state.tickets.filter(function (t) {
         return (
