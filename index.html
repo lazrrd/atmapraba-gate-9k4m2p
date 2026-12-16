@@ -972,7 +972,7 @@
     var state = {
       settings: {
         eventName: 'ATMAPRABA',
-        eventSubtitle: 'PETRA 3 CHRISTIAN SENIOR HIGH SCHOOL • ART PERFORMANCE',
+        eventSubtitle: 'PETRA 3 CHRISTIAN SENIOR HIGH SCHOOL',
         eventSchedule: '22 JAN 2027 | AT 05.00 PM',
         eventVenue: 'PPPK PETRA AUDITORIUM, SURABAYA',
       },
@@ -992,6 +992,32 @@
     var DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbx1fc8ArA-zt21HfKLplMUryH3AnwL8BaJlFYAo7QigPVJk08tNfF_SPoFUO097UjoP8g/exec';
     var API_URL_KEY = 'event_ticketing_gas_url';
     var ADMIN_PIN_KEY = 'event_ticketing_admin_pin';
+
+    var TICKET_LOGO_SRC = './atmapraba-logo.png';
+    var TICKET_BG_SRC = './ticket-bg.jpg';
+    var cachedTicketLogoImg = null;
+    var cachedTicketBgImg = null;
+
+    function loadCachedAsset(src, getter, setter) {
+      if (!src) return Promise.resolve(null);
+      var existing = getter();
+      if (existing) return Promise.resolve(existing);
+      return new Promise(function (resolve) {
+        var img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = function () { setter(img); resolve(img); };
+        img.onerror = function () { resolve(null); };
+        img.src = src;
+      });
+    }
+
+    function loadTicketLogoImage() {
+      return loadCachedAsset(TICKET_LOGO_SRC, function () { return cachedTicketLogoImg; }, function (v) { cachedTicketLogoImg = v; });
+    }
+
+    function loadTicketBgImage() {
+      return loadCachedAsset(TICKET_BG_SRC, function () { return cachedTicketBgImg; }, function (v) { cachedTicketBgImg = v; });
+    }
 
     function getActiveApiUrl() {
       return (localStorage.getItem(API_URL_KEY) || DEFAULT_API_URL).trim();
@@ -1803,6 +1829,9 @@
       if (typeof qrcode === 'undefined') {
         await loadExternalScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js').catch(function () { });
       }
+      var assets = await Promise.all([loadTicketLogoImage(), loadTicketBgImage()]);
+      var logoImg = assets[0];
+      var bgImg = assets[1];
 
       document.getElementById('modalBuyerName').textContent = 'E-Ticket: ' + reg.name;
       document.getElementById('modalBuyerInfo').textContent = 'Jumlah: ' + tickets[0].totalTickets + ' Tiket • WA: ' + (reg.waNormalized || '-');
@@ -1818,8 +1847,8 @@
 
         var canvas = document.createElement('canvas');
         canvas.width = 720;
-        canvas.height = 800;
-        drawTicketOnCanvas(canvas, ticket, state.settings);
+        canvas.height = 880;
+        drawTicketOnCanvas(canvas, ticket, state.settings, logoImg, bgImg);
 
         var sentBadge = el('div', { style: 'margin-top:8px;' }, [
           ticket.waSentStatus === 'Sudah Dikirim'
@@ -1885,67 +1914,93 @@
       document.getElementById('ticketModal').classList.add('hidden');
     }
 
-    function drawTicketOnCanvas(canvas, ticket, settingsObj) {
+    function drawTicketOnCanvas(canvas, ticket, settingsObj, logoImg, bgImg) {
       var eventName = (typeof settingsObj === 'string' ? settingsObj : (settingsObj && settingsObj.eventName)) || 'ATMAPRABA';
-      var eventSubtitle = (settingsObj && settingsObj.eventSubtitle) || 'PETRA 3 CHRISTIAN SENIOR HIGH SCHOOL • ART PERFORMANCE';
-      var eventVenue = (settingsObj && settingsObj.eventVenue) || 'PPPK PETRA AUDITORIUM, SURABAYA';
+      var rawSub = (settingsObj && settingsObj.eventSubtitle) || 'PETRA 3 CHRISTIAN SENIOR HIGH SCHOOL';
+      var eventSubtitle = rawSub.replace(/\s*•\s*ART PERFORMANCE/i, '').trim() || 'PETRA 3 CHRISTIAN SENIOR HIGH SCHOOL';
 
       var ctx = canvas.getContext('2d');
       var W = canvas.width;
       var H = canvas.height;
 
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, W, H);
+      if (bgImg && bgImg.width && bgImg.height) {
+        var bgScale = Math.max(W / bgImg.width, H / bgImg.height);
+        var bw = Math.round(bgImg.width * bgScale);
+        var bh = Math.round(bgImg.height * bgScale);
+        ctx.drawImage(bgImg, Math.floor((W - bw) / 2), Math.floor((H - bh) / 2), bw, bh);
+      } else {
+        ctx.fillStyle = '#2b180a';
+        ctx.fillRect(0, 0, W, H);
+      }
 
-      ctx.strokeStyle = '#d97706';
+      var topGrad = ctx.createLinearGradient(0, 0, 0, 260);
+      topGrad.addColorStop(0, 'rgba(28, 15, 5, 0.62)');
+      topGrad.addColorStop(1, 'rgba(28, 15, 5, 0.12)');
+      ctx.fillStyle = topGrad;
+      ctx.fillRect(0, 0, W, 260);
+
+      ctx.strokeStyle = '#fbbf24';
       ctx.lineWidth = 4;
-      ctx.strokeRect(12, 12, W - 24, H - 24);
-
-      ctx.fillStyle = '#2b180a';
-      ctx.fillRect(12, 12, W - 24, 162);
+      ctx.strokeRect(10, 10, W - 20, H - 20);
 
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#fde68a';
-      ctx.font = 'bold 16px sans-serif';
-      ctx.fillText(truncateText(eventSubtitle.toUpperCase(), 54), W / 2, 46);
-
-      ctx.fillStyle = '#fbbf24';
-      ctx.font = 'bold 44px sans-serif';
-      ctx.fillText(truncateText(eventName.toUpperCase(), 24), W / 2, 98);
-
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+      ctx.shadowBlur = 6;
       ctx.fillStyle = '#fef3c7';
       ctx.font = 'bold 17px sans-serif';
-      ctx.fillText(truncateText(eventVenue, 48), W / 2, 134);
+      ctx.fillText(truncateText(eventSubtitle.toUpperCase(), 58), W / 2, 50);
+      ctx.restore();
 
-      ctx.fillStyle = '#d97706';
-      ctx.font = 'bold 13px sans-serif';
-      ctx.fillText('OFFICIAL E-TICKET', W / 2, 160);
+      if (logoImg && logoImg.width && logoImg.height) {
+        var maxLogoW = 540;
+        var maxLogoH = 152;
+        var scale = Math.min(maxLogoW / logoImg.width, maxLogoH / logoImg.height);
+        var lw = Math.round(logoImg.width * scale);
+        var lh = Math.round(logoImg.height * scale);
+        var lx = Math.floor((W - lw) / 2);
+        var ly = Math.floor(66 + (maxLogoH - lh) / 2);
+        ctx.drawImage(logoImg, lx, ly, lw, lh);
+      } else {
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = 'bold 48px sans-serif';
+        ctx.fillText(truncateText(eventName.toUpperCase(), 24), W / 2, 148);
+      }
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+      roundRect(ctx, 52, 236, W - 104, 602, 24);
+      ctx.fill();
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
 
       ctx.fillStyle = '#6b7280';
-      ctx.font = 'bold 17px sans-serif';
-      ctx.fillText('NAMA PEMESAN / PESERTA', W / 2, 214);
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillText('NAMA PEMESAN / PESERTA', W / 2, 280);
 
-      ctx.fillStyle = '#111827';
+      ctx.fillStyle = '#1f140b';
       ctx.font = 'bold 34px sans-serif';
-      ctx.fillText(truncateText(ticket.name, 26), W / 2, 258);
+      ctx.fillText(truncateText(ticket.name, 26), W / 2, 326);
 
       ctx.fillStyle = '#fef3c7';
-      roundRect(ctx, W / 2 - 135, 276, 270, 40, 20);
+      roundRect(ctx, W / 2 - 135, 344, 270, 40, 20);
       ctx.fill();
       ctx.fillStyle = '#92400e';
       ctx.font = 'bold 20px sans-serif';
-      ctx.fillText('JUMLAH: ' + ticket.totalTickets + ' TIKET / ORANG', W / 2, 303);
+      ctx.fillText('JUMLAH: ' + ticket.totalTickets + ' TIKET / ORANG', W / 2, 371);
 
       if (typeof qrcode !== 'undefined') {
         var qr = qrcode(0, 'M');
         qr.addData(ticket.code);
         qr.make();
         var count = qr.getModuleCount();
-        var qrSize = 310;
+        var qrSize = 290;
         var cellSize = Math.floor(qrSize / count);
         var actualSize = cellSize * count;
         var startX = Math.floor((W - actualSize) / 2);
-        var startY = 342;
+        var startY = 408;
 
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(startX - 18, startY - 18, actualSize + 36, actualSize + 36);
@@ -1961,12 +2016,12 @@
       }
 
       ctx.fillStyle = '#111827';
-      ctx.font = 'bold 34px monospace';
-      ctx.fillText(ticket.code, W / 2, 704);
+      ctx.font = 'bold 32px monospace';
+      ctx.fillText(ticket.code, W / 2, 756);
 
       ctx.fillStyle = '#6b7280';
-      ctx.font = '18px sans-serif';
-      ctx.fillText('Tunjukkan QR Code ini saat check-in di venue', W / 2, 750);
+      ctx.font = '17px sans-serif';
+      ctx.fillText('Tunjukkan QR Code ini saat check-in di venue', W / 2, 804);
     }
 
     function roundRect(ctx, x, y, w, h, r) {
@@ -2007,7 +2062,7 @@
       var salam = hour < 11 ? 'Pagi' : hour < 15 ? 'Siang' : hour < 18 ? 'Sore' : 'Malam';
       var msg =
         'Selamat ' + salam + ' Bapak/Ibu/Sdr ' + ticket.name + ',\n\n' +
-        'Pembayaran untuk *' + eventName + '* Petra 3 Christian Senior High School Art Performance sudah terverifikasi.\n\n' +
+        'Pembayaran untuk *' + eventName + '* Petra 3 Christian Senior High School sudah terverifikasi.\n\n' +
         'Berikut detail tiket Bapak/Ibu/Sdr:\n' +
         '• Jumlah Tiket: ' + ticket.totalTickets + '\n' +
         '• Kode Tiket: *' + ticket.code + '*\n\n' +
