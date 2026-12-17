@@ -783,7 +783,8 @@
     <button class="tab-btn active" data-tab="scan" onclick="switchTab('scan')">📷 Check-in Venue</button>
     <button class="tab-btn" data-tab="verify" onclick="switchTab('verify')">🎟️ Verifikasi &amp; Kirim WA</button>
     <button class="tab-btn" data-tab="recap" onclick="switchTab('recap')">📊 Rekap Kehadiran</button>
-    <button class="tab-btn" data-tab="student-recap" onclick="switchTab('student-recap')">🎓 Rekap Siswa &amp; Ortu</button>
+    <button class="tab-btn" data-tab="student-recap" onclick="switchTab('student-recap')">🎓 Rekap Siswa &amp;
+      Ortu</button>
   </nav>
 
   <main class="container">
@@ -837,7 +838,8 @@
       <div class="card" style="padding: 12px 16px;">
         <div class="filter-pills" id="verifyModePills">
           <button class="pill active" data-mode="umum" onclick="setVerifyMode('umum')">🟢 Reguler (Berbayar)</button>
-          <button class="pill" data-mode="internal" onclick="setVerifyMode('internal')">🎓 Siswa &amp; Undangan Ortu</button>
+          <button class="pill" data-mode="internal" onclick="setVerifyMode('internal')">🎓 Siswa &amp; Undangan
+            Ortu</button>
         </div>
       </div>
 
@@ -882,8 +884,10 @@
               placeholder="Cari siswa / absen / kode..." oninput="renderStudents()" />
           </div>
           <div class="recap-actions">
-            <button type="button" class="btn" id="btnGenStudentCodes" onclick="handleGenerateStudentCodes()">⚡ Generate Kode Siswa &amp; Ortu</button>
-            <button type="button" class="btn btn-primary" id="btnBatchDriveStudents" onclick="handleBatchUploadStudentTickets()">☁️ Simpan Semua E-Ticket ke Drive (Per Kelas)</button>
+            <button type="button" class="btn" id="btnGenStudentCodes" onclick="handleGenerateStudentCodes()">⚡ Generate
+              Kode Siswa &amp; Ortu</button>
+            <button type="button" class="btn btn-primary" id="btnBatchDriveStudents"
+              onclick="handleBatchUploadStudentTickets()">☁️ Simpan Semua E-Ticket ke Drive (Per Kelas)</button>
           </div>
         </div>
         <div id="batchDriveStatus" class="alert-bar alert-info hidden" style="margin-bottom: 12px;"></div>
@@ -909,12 +913,14 @@
 
     <!-- TAB 3: REKAP KEHADIRAN -->
     <section id="tab-recap" class="hidden">
-      <div style="margin-bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between;">
+      <div
+        style="margin-bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between;">
         <div class="filter-pills" id="recapCategoryPills">
           <button class="pill active" data-cat="all" onclick="setRecapCategory('all')">Semua Kategori (3)</button>
           <button class="pill" data-cat="Reguler" onclick="setRecapCategory('Reguler')">🟢 Reguler (Berbayar)</button>
           <button class="pill" data-cat="Siswa" onclick="setRecapCategory('Siswa')">🔵 Siswa</button>
-          <button class="pill" data-cat="Orang Tua" onclick="setRecapCategory('Orang Tua')">🟡 Undangan (Orang Tua)</button>
+          <button class="pill" data-cat="Orang Tua" onclick="setRecapCategory('Orang Tua')">🟡 Undangan (Orang
+            Tua)</button>
         </div>
         <select id="recapClassFilter" class="input hidden" style="width: auto; min-width: 150px;"
           onchange="renderRecap()">
@@ -970,8 +976,8 @@
               WA</button>
           </div>
           <div class="recap-actions">
-            <input type="text" id="recapSearchInput" class="input search-input-sm" placeholder="Cari tiket / nama / kelas..."
-              oninput="renderRecapTable()" />
+            <input type="text" id="recapSearchInput" class="input search-input-sm"
+              placeholder="Cari tiket / nama / kelas..." oninput="renderRecapTable()" />
             <button class="btn" onclick="exportRecapCsv()">⬇️ Export CSV</button>
           </div>
         </div>
@@ -1020,7 +1026,8 @@
       </div>
 
       <div class="card">
-        <h3 style="margin-top: 0; margin-bottom: 10px; font-size: 16px;">Ringkasan Kehadiran Siswa &amp; Orang Tua Per Kelas</h3>
+        <h3 style="margin-top: 0; margin-bottom: 10px; font-size: 16px;">Ringkasan Kehadiran Siswa &amp; Orang Tua Per
+          Kelas</h3>
         <div class="table-wrap">
           <table>
             <thead>
@@ -1043,18 +1050,24 @@
         <div class="toolbar">
           <div class="filter-pills" id="srFilterPills">
             <button class="pill active" data-filter="all" onclick="setStudentRecapFilter('all')">Semua</button>
-            <button class="pill" data-filter="SiswaHadir" onclick="setStudentRecapFilter('SiswaHadir')">Siswa Hadir</button>
-            <button class="pill" data-filter="SiswaBelum" onclick="setStudentRecapFilter('SiswaBelum')">Siswa Belum</button>
-            <button class="pill" data-filter="OrtuHadir" onclick="setStudentRecapFilter('OrtuHadir')">Ortu Lengkap (2/2)</button>
-            <button class="pill" data-filter="OrtuSebagian" onclick="setStudentRecapFilter('OrtuSebagian')">Ortu Sebagian (1/2)</button>
-            <button class="pill" data-filter="OrtuBelum" onclick="setStudentRecapFilter('OrtuBelum')">Ortu Belum (0/2)</button>
+            <button class="pill" data-filter="SiswaHadir" onclick="setStudentRecapFilter('SiswaHadir')">Siswa
+              Hadir</button>
+            <button class="pill" data-filter="SiswaBelum" onclick="setStudentRecapFilter('SiswaBelum')">Siswa
+              Belum</button>
+            <button class="pill" data-filter="OrtuHadir" onclick="setStudentRecapFilter('OrtuHadir')">Ortu Lengkap
+              (2/2)</button>
+            <button class="pill" data-filter="OrtuSebagian" onclick="setStudentRecapFilter('OrtuSebagian')">Ortu
+              Sebagian (1/2)</button>
+            <button class="pill" data-filter="OrtuBelum" onclick="setStudentRecapFilter('OrtuBelum')">Ortu Belum
+              (0/2)</button>
           </div>
           <div class="recap-actions">
-            <select id="srClassFilter" class="input" style="width: auto; min-width: 140px;" onchange="renderStudentRecap()">
+            <select id="srClassFilter" class="input" style="width: auto; min-width: 140px;"
+              onchange="renderStudentRecap()">
               <option value="all">Semua Kelas</option>
             </select>
-            <input type="text" id="srSearchInput" class="input search-input-sm" placeholder="Cari siswa / absen / kode..."
-              oninput="renderStudentRecapTable()" />
+            <input type="text" id="srSearchInput" class="input search-input-sm"
+              placeholder="Cari siswa / absen / kode..." oninput="renderStudentRecapTable()" />
             <button class="btn" onclick="exportStudentRecapCsv()">⬇️ Export CSV Siswa &amp; Ortu</button>
           </div>
         </div>
@@ -2448,9 +2461,9 @@
     }
 
     function formatTicketFileName(ticket) {
-      var cleanName = String(ticket.name || 'Peserta').trim().replace(/[\\/:*?"<>|]/g, '') || 'Peserta';
+      var cleanName = String(ticket.name || 'PESERTA').trim().replace(/[\\/:*?"<>|]/g, '').toUpperCase() || 'PESERTA';
       if (ticket.category === 'Siswa' || ticket.category === 'Orang Tua') {
-        var roleLabel = ticket.category === 'Siswa' ? 'SISWA' : 'Orang Tua';
+        var roleLabel = ticket.category === 'Siswa' ? 'SISWA' : 'ORANG TUA';
         return padTwoDigits(ticket.absenNo || ticket.sourceRow) + '_' + cleanName + '_' + roleLabel + '.png';
       }
       return cleanName + '_' + (ticket.totalTickets || 1) + '.png';
@@ -2546,18 +2559,10 @@
 
       var isSiswa = ticket.category === 'Siswa';
       var isOrtu = ticket.category === 'Orang Tua';
-      var isStudentGroup = isSiswa || isOrtu;
-      if (isStudentGroup) {
-        ctx.fillStyle = isSiswa ? '#1e40af' : '#92400e';
-        ctx.font = 'bold 16px sans-serif';
-        var headerPrefix = isSiswa ? 'TIKET KHUSUS SISWA' : 'UNDANGAN ORANG TUA';
-        var classLabel = headerPrefix + (ticket.className ? ' • KELAS ' + ticket.className.toUpperCase() : '') + (ticket.absenNo ? ' • ABSEN ' + padTwoDigits(ticket.absenNo) : '');
-        ctx.fillText(truncateText(classLabel, 48), W / 2, 282);
-      }
 
       ctx.fillStyle = '#1f140b';
       ctx.font = 'bold 34px sans-serif';
-      ctx.fillText(truncateText(ticket.name, 26), W / 2, isStudentGroup ? 328 : 326);
+      ctx.fillText(truncateText(ticket.name, 26), W / 2, 320);
 
       ctx.fillStyle = isSiswa ? '#dbeafe' : '#fef3c7';
       roundRect(ctx, W / 2 - 165, 344, 330, 40, 20);
@@ -2565,8 +2570,8 @@
       ctx.fillStyle = isSiswa ? '#1e40af' : '#92400e';
       ctx.font = 'bold 20px sans-serif';
       var quotaText = isSiswa
-        ? '1 ORANG (SISWA)'
-        : (isOrtu ? ('KUOTA: MAKS ' + Math.min(ticket.totalTickets || 2, 2) + ' ORANG TUA') : (ticket.totalTickets + ' TIKET / ORANG'));
+        ? '1 Siswa'
+        : (isOrtu ? (Math.min(ticket.totalTickets || 2, 2) + ' ORANG TUA') : (ticket.totalTickets + ' TIKET'));
       ctx.fillText(quotaText, W / 2, 371);
 
       if (typeof qrcode !== 'undefined') {
@@ -2819,6 +2824,7 @@
           ? (t.category + ' • ' + (t.className || '-') + (t.absenNo ? ' #' + padTwoDigits(t.absenNo) : ''))
           : 'Reguler (Berbayar)';
         var catBadgeCls = t.category === 'Siswa' ? 'badge-siswa' : (t.category === 'Orang Tua' ? 'badge-ortu' : 'badge-reguler');
+        var statusBadgeCls = t.checkedInQty >= t.totalTickets ? 'badge-hadir' : (t.checkedInQty > 0 ? 'badge-ortu' : 'badge-pending');
 
         tbody.appendChild(
           el('tr', null, [
